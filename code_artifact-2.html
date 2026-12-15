@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบประเมินความพึงพอใจร้านอาหาร โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒)</title>
+
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'Prompt', 'sans-serif'],
+                        display: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        st2pink: {
+                            50: '#fdf2f8',
+                            100: '#fce7f3',
+                            200: '#fbcfe8',
+                            300: '#f9a8d4',
+                            500: '#ec4899',
+                            600: '#db2777',
+                            700: '#be185d',
+                        },
+                        st2green: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Smooth panel entrance */
+        .tab-panel {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Likert button states */
+        .likert-btn {
+            transition: all 0.15s ease;
+        }
+        .likert-btn:active {
+            transform: scale(0.94);
+        }
+        .likert-btn.selected-5 { background-color: #059669; color: #ffffff; border-color: #059669; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3); }
+        .likert-btn.selected-4 { background-color: #10b981; color: #ffffff; border-color: #10b981; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
+        .likert-btn.selected-3 { background-color: #f59e0b; color: #ffffff; border-color: #f59e0b; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); }
+        .likert-btn.selected-2 { background-color: #f97316; color: #ffffff; border-color: #f97316; box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3); }
+        .likert-btn.selected-1 { background-color: #db2777; color: #ffffff; border-color: #db2777; box-shadow: 0 4px 10px rgba(219, 39, 119, 0.3); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Official A4 Print Stylesheet */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 10.5pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #panel-evaluate, #panel-admin {
+                display: none !important;
+            }
+            #panel-dashboard {
+                display: block !important;
+            }
+            .card-print {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+            .chart-container-print {
+                height: 220px !important;
+                break-inside: avoid;
+            }
+            table {
+                font-size: 9pt !important;
+            }
+            tr {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top School Theme Bar (Pink - Green) -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-st2pink-600 via-st2pink-500 to-st2green-600 no-print"></div>
+
+    <!-- Header & Admin Navigation -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-2.5 gap-2.5">
+                <!-- Single-Line School Title -->
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-st2pink-600 to-st2green-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                            <i class="fa-solid fa-utensils text-sm sm:text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="font-display font-bold text-[12px] sm:text-sm md:text-[15px] lg:text-base text-slate-800 whitespace-nowrap truncate leading-tight"
+                                title="ระบบประเมินความพึงพอใจร้านอาหาร โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒)">
+                                ระบบประเมินความพึงพอใจร้านอาหาร โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒)
+                            </h1>
+                            <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+                                แบบสำรวจความพึงพอใจและพัฒนามาตรฐานบริการโรงอาหารโรงเรียน
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Admin Logout Button (Mobile) -->
+                    <div id="admin-status-mobile" class="hidden lg:hidden items-center gap-1.5 shrink-0">
+                        <button onclick="logoutAdmin()" title="ออกจากระบบและซ่อนเมนูผู้ดูแล"
+                            class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-display font-semibold transition flex items-center gap-1">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>ซ่อนเมนู</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin-Only Navigation Tabs (Hidden by default for general respondents) -->
+                <div id="admin-nav-wrapper" class="hidden flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                    <nav class="flex items-center bg-slate-100 p-1 rounded-2xl overflow-x-auto" aria-label="เมนูผู้ดูแลระบบ">
+                        <button id="tab-evaluate" onclick="switchTab('evaluate')"
+                            class="nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium transition-all whitespace-nowrap bg-white text-st2pink-600 shadow-sm">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                            <span>ทำแบบประเมิน</span>
+                        </button>
+                        <button id="tab-dashboard" onclick="switchTab('dashboard')"
+                            class="nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>แดชบอร์ดวิเคราะห์ผล</span>
+                            <span id="nav-count-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-st2green-100 text-st2green-700 font-semibold">0</span>
+                        </button>
+                        <button id="tab-admin" onclick="switchTab('admin')"
+                            class="nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>จัดการระบบและส่งออก</span>
+                        </button>
+                    </nav>
+
+                    <!-- Admin Badge & Logout (Desktop) -->
+                    <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-st2green-50 text-st2green-700 border border-st2green-200 text-[11px] font-display font-semibold whitespace-nowrap">
+                            <span class="w-1.5 h-1.5 rounded-full bg-st2green-500 animate-pulse"></span>
+                            โหมดผู้ดูแลระบบ
+                        </span>
+                        <button onclick="logoutAdmin()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-display font-semibold transition flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>ออกจากระบบ (ซ่อนเมนู)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Official A4 Print Header (Visible Only When Printing) -->
+    <div class="hidden print-only max-w-5xl mx-auto mb-6 border-b-2 border-slate-800 pb-4">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <h1 class="font-display text-lg font-bold text-slate-900">รายงานสรุปผลการประเมินความพึงพอใจการใช้บริการร้านอาหาร</h1>
+                <p class="text-sm text-slate-700 mt-0.5">โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒) จังหวัดสุราษฎร์ธานี</p>
+            </div>
+            <div class="text-right text-xs text-slate-600 space-y-0.5">
+                <p id="print-date-text">วัน-เวลาที่ออกรายงาน: -</p>
+                <p id="print-range-text">ช่วงเวลาของข้อมูล: -</p>
+                <p id="print-filter-text">ขอบเขตข้อมูล: ทุกร้านอาหาร / ผู้ตอบทุกสถานะ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: EVALUATION FORM (แสดงให้ผู้ใช้ทุกคนเห็น)                        -->
+        <!-- ===================================================================== -->
+        <section id="panel-evaluate" class="tab-panel max-w-4xl mx-auto space-y-6">
+            <!-- Hero Banner (No Google Form Reference Bar) -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-st2pink-600 via-st2pink-500 to-st2green-600 text-white p-5 sm:p-7 shadow-lg">
+                <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-st2green-200/20 blur-2xl"></div>
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-display font-medium mb-2.5">
+                        <i class="fa-solid fa-star text-amber-300"></i>
+                        <span>แบบประเมินความพึงพอใจ โรงเรียนสุราษฎร์ธานี ๒</span>
+                    </div>
+                    <h2 class="font-display text-sm sm:text-base md:text-lg font-bold whitespace-nowrap truncate"
+                        title="ระบบประเมินความพึงพอใจร้านอาหาร โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒)">
+                        ระบบประเมินความพึงพอใจร้านอาหาร โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒)
+                    </h2>
+                    <p class="mt-2 text-xs sm:text-sm text-white/90 max-w-2xl leading-relaxed">
+                        ขอความร่วมมือนักเรียน ครู บุคลากร และผู้ปกครอง ร่วมประเมินคุณภาพอาหาร ราคา การบริการ และความสะอาดของร้านอาหาร เพื่อนำไปพัฒนาปรับปรุงโรงอาหารให้มีมาตรฐานดียิ่งขึ้น
+                    </p>
+
+                    <!-- Rating Scale Guide -->
+                    <div class="mt-4 p-3 rounded-2xl bg-black/15 backdrop-blur-sm border border-white/15">
+                        <p class="text-[11px] font-display font-semibold text-white/90 mb-2">
+                            <i class="fa-solid fa-circle-info mr-1"></i> เกณฑ์ระดับคะแนนความพึงพอใจ (5 ระดับ)
+                        </p>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] sm:text-xs">
+                            <span class="px-2.5 py-1 rounded-xl bg-white text-st2green-700 font-semibold">5 = มากที่สุด</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-white/90 text-st2green-600 font-semibold">4 = มาก</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-white/85 text-amber-700 font-semibold">3 = ปานกลาง</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-white/85 text-orange-700 font-semibold">2 = น้อย</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-white/90 text-st2pink-700 font-semibold">1 = น้อยที่สุด</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evaluation Form -->
+            <form id="evaluation-form" class="space-y-6" novalidate>
+                <!-- Part 1: Respondent Info -->
+                <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-9 h-9 rounded-xl bg-st2pink-50 text-st2pink-600 flex items-center justify-center font-display font-bold shrink-0">
+                            1
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">ส่วนที่ 1 ข้อมูลทั่วไปของผู้ตอบแบบประเมิน</h3>
+                            <p class="text-xs text-slate-500">กรุณาเลือกสถานะของท่านและร้านอาหารที่ต้องการประเมิน</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Role Selection -->
+                        <div>
+                            <label class="block font-display font-semibold text-sm text-slate-700 mb-2.5">
+                                สถานะผู้ตอบแบบประเมิน <span class="text-st2pink-600">*</span>
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="role" value="นักเรียน" class="peer sr-only" checked onchange="handleRoleChange()">
+                                    <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-50/60 hover:bg-slate-50 transition flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl bg-st2pink-100 text-st2pink-600 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-user-graduate"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-display font-semibold text-sm text-slate-800">นักเรียน</div>
+                                            <div class="text-xs text-slate-500">ระดับชั้น ม.1 - ม.6</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="role" value="ครู/บุคลากร" class="peer sr-only" onchange="handleRoleChange()">
+                                    <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-st2green-500 peer-checked:bg-st2green-50/60 hover:bg-slate-50 transition flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl bg-st2green-100 text-st2green-600 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-chalkboard-user"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-display font-semibold text-sm text-slate-800">ครู/บุคลากร</div>
+                                            <div class="text-xs text-slate-500">บุคลากรภายในโรงเรียน</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="role" value="ผู้ปกครอง/บุคคลทั่วไป" class="peer sr-only" onchange="handleRoleChange()">
+                                    <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/60 hover:bg-slate-50 transition flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-users"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-display font-semibold text-sm text-slate-800">ผู้ปกครอง/บุคคลทั่วไป</div>
+                                            <div class="text-xs text-slate-500">ผู้ปกครองและผู้มาติดต่อ</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Grade Level (Auto-shown for นักเรียน) -->
+                        <div id="grade-container" class="transition-all">
+                            <label class="block font-display font-semibold text-sm text-slate-700 mb-2.5">
+                                ระดับชั้น <span class="text-st2pink-600">*</span>
+                            </label>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="grade" value="ม.1" class="peer sr-only" checked>
+                                    <div class="py-2.5 px-3 text-center rounded-xl border-2 border-slate-200 font-display font-medium text-sm text-slate-700 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-600 peer-checked:text-white transition">ม.1</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="grade" value="ม.2" class="peer sr-only">
+                                    <div class="py-2.5 px-3 text-center rounded-xl border-2 border-slate-200 font-display font-medium text-sm text-slate-700 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-600 peer-checked:text-white transition">ม.2</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="grade" value="ม.3" class="peer sr-only">
+                                    <div class="py-2.5 px-3 text-center rounded-xl border-2 border-slate-200 font-display font-medium text-sm text-slate-700 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-600 peer-checked:text-white transition">ม.3</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="grade" value="ม.4" class="peer sr-only">
+                                    <div class="py-2.5 px-3 text-center rounded-xl border-2 border-slate-200 font-display font-medium text-sm text-slate-700 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-600 peer-checked:text-white transition">ม.4</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="grade" value="ม.5" class="peer sr-only">
+                                    <div class="py-2.5 px-3 text-center rounded-xl border-2 border-slate-200 font-display font-medium text-sm text-slate-700 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-600 peer-checked:text-white transition">ม.5</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="grade" value="ม.6" class="peer sr-only">
+                                    <div class="py-2.5 px-3 text-center rounded-xl border-2 border-slate-200 font-display font-medium text-sm text-slate-700 peer-checked:border-st2pink-500 peer-checked:bg-st2pink-600 peer-checked:text-white transition">ม.6</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Stall Select -->
+                        <div>
+                            <label for="stall-select" class="block font-display font-semibold text-sm text-slate-700 mb-2">
+                                เลือกร้านอาหารที่ต้องการประเมิน <span class="text-st2pink-600">*</span>
+                            </label>
+                            <select id="stall-select" name="stall"
+                                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 font-medium focus:border-st2pink-500 focus:outline-none transition">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Part 2: 5 Dimensions / 14 Questions + Real-time Progress Bar -->
+                <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+                    <div class="pb-4 mb-5 border-b border-slate-100 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-st2green-50 text-st2green-600 flex items-center justify-center font-display font-bold shrink-0">
+                                    2
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">ส่วนที่ 2 แบบประเมินความพึงพอใจ (5 ด้าน 14 ข้อ)</h3>
+                                    <p class="text-xs text-slate-500">แตะเลือกระดับคะแนน 1 (น้อยที่สุด) ถึง 5 (มากที่สุด) ให้ครบทุกข้อ</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-1.5 rounded-2xl border border-slate-200 self-start sm:self-auto">
+                                <span class="text-xs text-slate-500 font-display">ความคืบหน้า:</span>
+                                <span id="form-progress-text" class="text-sm font-display font-bold text-st2pink-600">0 / 14 ข้อ</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                            <div id="form-progress-bar" class="bg-gradient-to-r from-st2pink-500 to-st2green-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div id="questions-container" class="space-y-6">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Part 3: Favorite Stall, Stall to Improve & Suggestions -->
+                <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-display font-bold shrink-0">
+                            3
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">ส่วนที่ 3 ข้อมูลร้านอาหารเพิ่มเติมและข้อเสนอแนะ</h3>
+                            <p class="text-xs text-slate-500">ระบุร้านที่ประทับใจและร้านที่ควรพัฒนาเพื่อยกระดับมาตรฐานโรงอาหาร ส.ธ.๒</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <!-- Favorite Stall -->
+                            <div>
+                                <label for="favorite-stall-select" class="block font-display font-semibold text-sm text-slate-700 mb-2">
+                                    <i class="fa-solid fa-heart text-st2pink-500 mr-1"></i> ร้านอาหารที่ชอบที่สุด
+                                </label>
+                                <select id="favorite-stall-select"
+                                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 font-medium focus:border-st2pink-500 focus:outline-none transition text-sm">
+                                </select>
+                            </div>
+
+                            <!-- Stall to Improve -->
+                            <div>
+                                <label for="improve-stall-select" class="block font-display font-semibold text-sm text-slate-700 mb-2">
+                                    <i class="fa-solid fa-wrench text-amber-500 mr-1"></i> ร้านอาหารที่ควรปรับปรุง
+                                </label>
+                                <select id="improve-stall-select" onchange="handleImproveStallChange()"
+                                    class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 font-medium focus:border-amber-500 focus:outline-none transition text-sm">
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Highlighted Box for Improvement Topics & Details -->
+                        <div id="improve-details-box" class="hidden rounded-2xl p-4 sm:p-5 bg-amber-50/75 border-2 border-amber-200 space-y-4 transition-all">
+                            <div class="flex items-center gap-2 text-amber-800">
+                                <i class="fa-solid fa-clipboard-list text-amber-600"></i>
+                                <h4 class="font-display font-bold text-sm">
+                                    ระบุส่วนที่ต้องการให้ปรับปรุงสำหรับ <span id="improve-selected-name" class="underline text-st2pink-700"></span>
+                                </h4>
+                            </div>
+
+                            <div>
+                                <p class="text-xs font-display font-semibold text-slate-600 mb-2">เลือกประเด็นที่ควรปรับปรุง (เลือกได้มากกว่า 1 ข้อ):</p>
+                                <div id="improve-topics-container" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div>
+                                <label for="improve-detail-text" class="block text-xs font-display font-semibold text-slate-600 mb-1.5">
+                                    รายละเอียดการปรับปรุงเพิ่มเติม
+                                </label>
+                                <textarea id="improve-detail-text" rows="2" placeholder="ระบุรายละเอียดที่อยากให้ทางร้านปรับปรุง เช่น อยากให้ลดความเค็ม เพิ่มความสะอาดบริเวณหน้าร้าน หรือจัดคิวให้รวดเร็วขึ้น..."
+                                    class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white focus:border-amber-500 focus:outline-none text-sm transition resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- General Suggestions -->
+                        <div>
+                            <label for="comment-general" class="block font-display font-semibold text-sm text-slate-700 mb-2">
+                                <i class="fa-solid fa-comment-dots text-st2green-600 mr-1"></i> ข้อเสนอแนะทั่วไปเพิ่มเติม
+                            </label>
+                            <textarea id="comment-general" rows="3" placeholder="ข้อเสนอแนะเพิ่มเติมเกี่ยวกับโรงอาหาร หรือเมนูอาหารใหม่ๆ ที่ต้องการให้มีจำหน่าย..."
+                                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-st2green-500 focus:outline-none text-sm transition resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto-Timestamp Live Clock & Submit Bar -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+                    <!-- Real-time Buddhist Era Clock Banner -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-xs text-slate-600">
+                            <span class="w-2 h-2 rounded-full bg-st2green-500 animate-pulse shrink-0"></span>
+                            <span class="font-display font-medium">ระบบจะบันทึกวันและเวลาส่งแบบประเมินโดยอัตโนมัติ</span>
+                        </div>
+                        <div class="inline-flex items-center gap-2 text-xs font-display font-semibold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200 self-start sm:self-auto">
+                            <i class="fa-regular fa-clock text-st2pink-600"></i>
+                            <span id="live-thai-clock">กำลังโหลดเวลา...</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Action Row -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <p class="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
+                            <i class="fa-solid fa-shield-halved text-st2green-600 mr-1"></i>
+                            ข้อมูลการประเมินไม่ระบุชื่อผู้ตอบ และใช้เพื่อพัฒนาคุณภาพโรงอาหารโรงเรียนเท่านั้น
+                        </p>
+                        <button type="submit" id="submit-eval-btn"
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-st2pink-600 to-st2green-600 hover:from-st2pink-700 hover:to-st2green-700 text-white font-display font-semibold text-sm sm:text-base shadow-lg shadow-st2pink-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>ส่งแบบประเมินความพึงพอใจ</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: ANALYTICS DASHBOARD (เฉพาะเจ้าของผู้สร้าง / Admin Only)          -->
+        <!-- ===================================================================== -->
+        <section id="panel-dashboard" class="tab-panel hidden space-y-6">
+
+            <!-- Empty State Banner -->
+            <div id="empty-data-banner" class="hidden rounded-3xl bg-gradient-to-r from-st2pink-50 via-white to-st2green-50 border-2 border-dashed border-st2pink-200 p-6 sm:p-8 text-center no-print">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl text-st2pink-500 mb-4">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h3 class="font-display font-bold text-xl text-slate-800">ยังไม่มีข้อมูลแบบประเมินในระบบ</h3>
+                <p class="text-sm text-slate-600 mt-2 max-w-xl mx-auto">
+                    ท่านสามารถโหลดข้อมูลตัวอย่าง 18 รายการเพื่อดูภาพรวมการวิเคราะห์เชิงสถิติ หรือเริ่มต้นเก็บข้อมูลแบบประเมินจริงได้ทันที
+                </p>
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="loadSampleData()"
+                        class="px-5 py-3 rounded-2xl bg-st2green-600 hover:bg-st2green-700 text-white font-display font-medium text-sm shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>โหลดข้อมูลตัวอย่าง (18 รายการ)</span>
+                    </button>
+                    <button onclick="switchTab('evaluate')"
+                        class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 text-st2pink-600 border border-st2pink-200 font-display font-medium text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>ไปที่หน้าทำแบบประเมิน</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Bar (Stall + Role + Time Range) -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col xl:flex-row xl:items-center justify-between gap-4 no-print">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-st2green-50 text-st2green-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-filter"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-display font-bold text-base text-slate-800">ตัวกรองข้อมูลการวิเคราะห์</h3>
+                            <span id="dashboard-cloud-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-display font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                โหมดเก็บในเครื่อง (Local)
+                            </span>
+                        </div>
+                        <p id="filter-summary-text" class="text-xs text-slate-500">แสดงผลจากข้อมูลทั้งหมด</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+                    <button id="btn-sync-cloud" onclick="syncFromCloud(true)"
+                        class="px-3.5 py-2.5 rounded-xl bg-st2green-50 hover:bg-st2green-100 text-st2green-700 border border-st2green-200 text-sm font-display font-medium transition whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <i id="sync-cloud-icon" class="fa-solid fa-arrows-rotate"></i>
+                        <span>ซิงค์ข้อมูลล่าสุดจาก Google Sheets</span>
+                    </button>
+                    <select id="filter-time" onchange="updateDashboard()"
+                        class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                        <option value="ALL">ช่วงเวลา: ทั้งหมด</option>
+                        <option value="TODAY">ช่วงเวลา: วันนี้</option>
+                        <option value="7D">ช่วงเวลา: 7 วันล่าสุด</option>
+                        <option value="30D">ช่วงเวลา: 30 วันล่าสุด</option>
+                    </select>
+                    <select id="filter-stall" onchange="updateDashboard()"
+                        class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:border-st2pink-500 focus:bg-white focus:outline-none">
+                        <option value="ALL">ร้านอาหาร: ทั้งหมด</option>
+                    </select>
+                    <select id="filter-role" onchange="updateDashboard()"
+                        class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:border-st2green-500 focus:bg-white focus:outline-none">
+                        <option value="ALL">สถานะผู้ตอบ: ทั้งหมด</option>
+                        <option value="นักเรียน">นักเรียน</option>
+                        <option value="ครู/บุคลากร">ครู/บุคลากร</option>
+                        <option value="ผู้ปกครอง/บุคคลทั่วไป">ผู้ปกครอง/บุคคลทั่วไป</option>
+                    </select>
+                    <button onclick="resetFilters()"
+                        class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-sm font-display font-medium transition whitespace-nowrap">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> ล้างตัวกรอง
+                    </button>
+                    <button onclick="printReport()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-display font-medium transition whitespace-nowrap flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i> พิมพ์ PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1: Total Respondents -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-display font-medium text-slate-500">จำนวนผู้ประเมินทั้งหมด</p>
+                            <div class="mt-2 flex items-baseline gap-1.5">
+                                <span id="kpi-total" class="font-display text-3xl font-bold text-slate-800">0</span>
+                                <span class="text-sm text-slate-500">คน</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-st2pink-50 text-st2pink-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <p id="kpi-sd-sub" class="mt-3 text-xs text-slate-400">ส่วนเบี่ยงเบนมาตรฐานรวม (S.D.): 0.00</p>
+                </div>
+
+                <!-- KPI 2: Overall Mean -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-display font-medium text-slate-500">คะแนนเฉลี่ยรวม (x̄ เต็ม 5.00)</p>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span id="kpi-mean" class="font-display text-3xl font-bold text-st2green-600">0.00</span>
+                                <span id="kpi-interp-badge" class="px-2.5 py-0.5 rounded-full text-xs font-display font-semibold bg-slate-100 text-slate-500">-</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-st2green-50 text-st2green-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div id="kpi-mean-bar" class="bg-gradient-to-r from-st2pink-500 to-st2green-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Satisfaction Rate (%) -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-display font-medium text-slate-500">ร้อยละความพึงพอใจ</p>
+                            <div class="mt-2 flex items-baseline gap-1">
+                                <span id="kpi-sat-rate" class="font-display text-3xl font-bold text-indigo-600">0.0</span>
+                                <span class="text-sm font-display font-semibold text-indigo-500">%</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-thumbs-up"></i>
+                        </div>
+                    </div>
+                    <p id="kpi-sat-sub" class="mt-3 text-xs text-slate-400">ผู้ประเมินที่ให้เฉลี่ย ≥ 3.51 คะแนน</p>
+                </div>
+
+                <!-- KPI 4: Latest Submission Timestamp -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-start justify-between">
+                        <div class="min-w-0 pr-2">
+                            <p class="text-xs font-display font-medium text-slate-500">วัน-เวลาที่ส่งล่าสุด</p>
+                            <p id="kpi-latest-date" class="mt-2 font-display text-base font-bold text-st2pink-600 truncate">-</p>
+                            <p id="kpi-latest-time" class="text-xs font-display font-semibold text-slate-600 mt-0.5">-</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                    <p id="kpi-latest-ref" class="mt-2.5 text-[11px] text-slate-400 truncate">รหัสอ้างอิง: -</p>
+                </div>
+            </div>
+
+            <!-- Executive Insights Box -->
+            <div class="bg-gradient-to-r from-st2green-50 via-white to-st2pink-50 rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm card-print">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-st2pink-600 to-st2green-600 text-white flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-sparkles"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">สรุปข้อค้นพบอัตโนมัติ (Executive Insights)</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/90 rounded-2xl p-4 border border-st2green-200 flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-st2green-100 text-st2green-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-display font-semibold text-st2green-700 uppercase">จุดแข็ง / ด้านที่ได้คะแนนสูงสุด</span>
+                            <p id="insight-best" class="text-sm text-slate-700 mt-1 leading-relaxed">รอข้อมูลการประเมินเพื่อวิเคราะห์ผล...</p>
+                        </div>
+                    </div>
+                    <div class="bg-white/90 rounded-2xl p-4 border border-st2pink-200 flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-st2pink-100 text-st2pink-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-display font-semibold text-st2pink-700 uppercase">ประเด็นที่ควรเร่งพัฒนาปรับปรุง</span>
+                            <p id="insight-worst" class="text-sm text-slate-700 mt-1 leading-relaxed">รอข้อมูลการประเมินเพื่อวิเคราะห์ผล...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Favorite Stall & Stall To Improve Summary Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Top Favorite Stalls Card -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-st2pink-50 text-st2pink-600 flex items-center justify-center">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-800">ร้านอาหารที่ชอบที่สุด (Top Favorite)</h3>
+                                <p class="text-xs text-slate-500">จัดอันดับจากคะแนนโหวตในส่วนที่ 3</p>
+                            </div>
+                        </div>
+                        <span id="favorite-total-badge" class="px-2.5 py-1 rounded-full bg-st2pink-50 text-st2pink-600 text-xs font-display font-semibold">0 โหวต</span>
+                    </div>
+                    <div id="favorite-stalls-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Stalls to Improve & Topics Card (With Timestamps) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-800">ร้านที่ควรปรับปรุงและประเด็นที่ถูกเสนอแนะ</h3>
+                                <p class="text-xs text-slate-500">แสดงประเด็น รายละเอียด พร้อมวัน-เวลาที่บันทึกข้อเสนอแนะ</p>
+                            </div>
+                        </div>
+                        <span id="improve-total-badge" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-display font-semibold">0 รายการ</span>
+                    </div>
+                    <div id="improve-stalls-list" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Radar Chart: 5 Dimensions -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                    <h3 class="font-display font-bold text-base text-slate-800 mb-1">คะแนนเฉลี่ยเปรียบเทียบทั้ง 5 ด้าน</h3>
+                    <p class="text-xs text-slate-500 mb-4">แสดงภาพรวมความสมดุลของคุณภาพการให้บริการ (เต็ม 5.00)</p>
+                    <div class="relative h-72 chart-container-print">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Horizontal Bar Chart: Stall Comparison -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                    <h3 class="font-display font-bold text-base text-slate-800 mb-1">เปรียบเทียบคะแนนเฉลี่ยรายร้านอาหาร</h3>
+                    <p class="text-xs text-slate-500 mb-4">เรียงลำดับจากร้านอาหารที่ได้รับคะแนนความพึงพอใจสูงสุด</p>
+                    <div class="relative h-72 chart-container-print">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart: Respondents Breakdown -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800">สัดส่วนผู้ตอบแบบประเมิน</h3>
+                            <p class="text-xs text-slate-500">จำแนกตามสถานะหรือระดับชั้น</p>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-0.5 rounded-xl text-xs no-print">
+                            <button id="btn-doughnut-role" onclick="setDoughnutMode('role')"
+                                class="px-2.5 py-1 rounded-lg bg-white text-st2pink-600 font-display font-medium shadow-sm">สถานะ</button>
+                            <button id="btn-doughnut-grade" onclick="setDoughnutMode('grade')"
+                                class="px-2.5 py-1 rounded-lg text-slate-600 font-display font-medium">ระดับชั้น</button>
+                        </div>
+                    </div>
+                    <div class="relative h-64 chart-container-print">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent General Comments -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800">ข้อเสนอแนะล่าสุดจากผู้ใช้บริการ</h3>
+                            <p class="text-xs text-slate-500">แสดงวัน-เวลาที่ส่งและรายละเอียดข้อเสนอแนะ</p>
+                        </div>
+                        <span id="comments-count-badge" class="px-2.5 py-1 rounded-full bg-st2green-50 text-st2green-700 text-xs font-display font-semibold">0 รายการ</span>
+                    </div>
+                    <div id="comments-list" class="space-y-3 max-h-64 overflow-y-auto pr-1 flex-1"></div>
+                </div>
+            </div>
+
+            <!-- 14-Item Statistical Table -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                <div class="mb-4">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">ตารางวิเคราะห์ผลเชิงสถิติรายข้อ (ทั้ง 14 ข้อคำถาม)</h3>
+                    <p class="text-xs text-slate-500">เกณฑ์การแปลผล: 4.51-5.00 มากที่สุด | 3.51-4.50 มาก | 2.51-3.50 ปานกลาง | 1.51-2.50 น้อย | 1.00-1.50 น้อยที่สุด</p>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 font-display text-xs sm:text-sm text-slate-700">
+                                <th class="py-3.5 px-4 w-12 text-center">ข้อ</th>
+                                <th class="py-3.5 px-4">รายการประเมินความพึงพอใจ</th>
+                                <th class="py-3.5 px-4 w-28 text-center">ค่าเฉลี่ย (x̄)</th>
+                                <th class="py-3.5 px-4 w-28 text-center">S.D.</th>
+                                <th class="py-3.5 px-4 w-36 text-center">ระดับความพึงพอใจ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- NEW: Evaluation Submission History Log Table (Sorted by Latest Timestamp) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 card-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">ประวัติการบันทึกแบบประเมิน (เรียงตามเวลาล่าสุด)</h3>
+                            <p id="history-count-text" class="text-xs text-slate-500">แสดงบันทึกวัน-เวลาอัตโนมัติพร้อมรหัสอ้างอิง</p>
+                        </div>
+                    </div>
+
+                    <!-- Search History Input -->
+                    <div class="relative w-full sm:w-72 no-print">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="history-search-input" oninput="renderHistoryTable()"
+                            placeholder="ค้นหารหัสอ้างอิง, ร้าน, วันที่, ข้อเสนอแนะ..."
+                            class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm focus:border-indigo-500 focus:bg-white focus:outline-none transition">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 font-display text-xs text-slate-700 whitespace-nowrap">
+                                <th class="py-3 px-3.5">วัน-เวลาที่ส่ง (พ.ศ. + น.)</th>
+                                <th class="py-3 px-3.5">สถานะ / ชั้น</th>
+                                <th class="py-3 px-3.5">ร้านที่ประเมิน</th>
+                                <th class="py-3 px-3.5 text-center">เฉลี่ย</th>
+                                <th class="py-3 px-3.5">ร้านที่ชอบ / ควรปรับปรุง</th>
+                                <th class="py-3 px-3.5">ข้อเสนอแนะ</th>
+                                <th class="py-3 px-3.5 text-center no-print">ดูข้อมูล</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: ADMIN & EXPORT (เฉพาะเจ้าของผู้สร้าง / Admin Only)              -->
+        <!-- ===================================================================== -->
+        <section id="panel-admin" class="tab-panel hidden max-w-5xl mx-auto space-y-6 no-print">
+
+            <!-- Google Sheets Cloud Connection Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-st2green-600 text-white flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-brands fa-google-drive"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">เชื่อมต่อฐานข้อมูล Google Sheets (Google Drive)</h3>
+                            <p class="text-xs text-slate-500">วางลิงก์ Web App URL จาก Google Apps Script เพื่อให้ข้อมูลทุกเครื่องบันทึกเข้า Google Drive อัตโนมัติ</p>
+                        </div>
+                    </div>
+                    <span id="admin-cloud-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-display font-semibold bg-amber-50 text-amber-700 border border-amber-200 self-start sm:self-auto shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        โหมดเก็บในเครื่อง (Local)
+                    </span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="script-url-input" class="block font-display font-semibold text-xs text-slate-600 mb-1.5">
+                            Google Apps Script Web App URL (ต้องลงท้ายด้วย /exec)
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-sm font-mono focus:border-st2green-600 focus:outline-none transition">
+                            <button type="button" id="btn-test-script" onclick="saveAndTestScriptUrl()"
+                                class="px-5 py-2.5 rounded-xl bg-st2green-600 hover:bg-st2green-700 text-white font-display font-semibold text-sm transition flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-plug-circle-check"></i>
+                                <span>บันทึกและทดสอบการเชื่อมต่อ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <button type="button" onclick="syncFromCloud(true)"
+                            class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-display font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span>ดึงข้อมูลทั้งหมดจาก Google Sheets</span>
+                        </button>
+                        <button type="button" id="btn-sync-pending" onclick="syncPendingRecords()"
+                            class="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-display font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>ส่งข้อมูลที่ค้างในเครื่องขึ้น Google Sheets</span>
+                            <span id="pending-sync-badge" class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-xs font-bold">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security & Owner Password Management Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">ความปลอดภัยและรหัสผ่านผู้ดูแลระบบ</h3>
+                            <p class="text-xs text-slate-500">เปลี่ยนรหัสผ่านเจ้าของผู้สร้าง (เข้ารหัส SHA-256) หรือออกจากระบบเพื่อซ่อนเมนูผู้ดูแล</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutAdmin()"
+                        class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-display font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>ออกจากระบบ (ซ่อนเมนู)</span>
+                    </button>
+                </div>
+
+                <form id="change-password-form" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label for="old-password" class="block font-display font-semibold text-xs text-slate-600 mb-1.5">รหัสผ่านเดิม</label>
+                        <input type="password" id="old-password" required autocomplete="current-password" placeholder="กรอกรหัสผ่านเดิม"
+                            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm focus:border-slate-800 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="new-password" class="block font-display font-semibold text-xs text-slate-600 mb-1.5">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+                        <input type="password" id="new-password" required minlength="4" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่"
+                            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm focus:border-st2green-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label for="confirm-new-password" class="block font-display font-semibold text-xs text-slate-600 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
+                        <input type="password" id="confirm-new-password" required minlength="4" autocomplete="new-password" placeholder="ยืนยันรหัสผ่านใหม่"
+                            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm focus:border-st2green-600 focus:outline-none transition">
+                    </div>
+                    <button type="submit"
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display font-semibold text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-key"></i>
+                        <span>บันทึกรหัสผ่านใหม่</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Manage Stalls Card -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-2xl bg-st2pink-50 text-st2pink-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">จัดการรายชื่อร้านอาหาร</h3>
+                            <p class="text-xs text-slate-500">เพิ่มหรือลบรายชื่อให้ตรงกับร้านค้าจริงภายในโรงเรียน</p>
+                        </div>
+                    </div>
+
+                    <form id="add-stall-form" class="flex gap-2 mb-5">
+                        <input type="text" id="new-stall-input" placeholder="เช่น ร้านที่ 8 ส้มตำและยำแซ่บ" required
+                            class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-sm focus:border-st2pink-500 focus:outline-none">
+                        <button type="submit"
+                            class="px-4 py-2.5 rounded-xl bg-st2pink-600 hover:bg-st2pink-700 text-white font-display font-medium text-sm transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>เพิ่มร้าน</span>
+                        </button>
+                    </form>
+
+                    <div id="admin-stalls-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Export & Dataset Management Card -->
+                <div class="space-y-6">
+                    <!-- Export Reports -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                            <div class="w-10 h-10 rounded-2xl bg-st2green-50 text-st2green-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-file-export"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-800">ส่งออกข้อมูลและพิมพ์รายงาน</h3>
+                                <p class="text-xs text-slate-500">รวมคอลัมน์รหัสอ้างอิง วันที่ (พ.ศ.) เวลา (น.) และ ISO Timestamp</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="exportCSV()"
+                                class="w-full p-4 rounded-2xl border-2 border-st2green-200 bg-st2green-50/50 hover:bg-st2green-100/70 transition flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-st2green-600 text-white flex items-center justify-center text-lg shrink-0">
+                                        <i class="fa-solid fa-file-csv"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-slate-800">ส่งออกไฟล์ CSV ภาษาไทย (UTF-8 BOM)</div>
+                                        <div class="text-xs text-slate-500">เปิดใน Excel ไม่เพี้ยน แยกคอลัมน์รหัสอ้างอิงและวัน-เวลาครบถ้วน</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-download text-st2green-600 group-hover:translate-y-0.5 transition"></i>
+                            </button>
+
+                            <button onclick="printReport()"
+                                class="w-full p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 transition flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center text-lg shrink-0">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-slate-800">พิมพ์รายงานสรุปผล (PDF ขนาด A4)</div>
+                                        <div class="text-xs text-slate-500">แสดงวัน-เวลาที่ออกรายงาน ช่วงเวลาของข้อมูล กราฟ และตารางสถิติ</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-print text-slate-700 group-hover:scale-105 transition"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Demo & Reset Controls -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                        <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-800">จัดการชุดข้อมูลการประเมิน</h3>
+                                <p class="text-xs text-slate-500">จัดเก็บข้อมูลอัตโนมัติในเบราว์เซอร์ (localStorage)</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="loadSampleData()"
+                                class="p-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-display font-semibold text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>โหลดข้อมูลตัวอย่าง (18)</span>
+                            </button>
+                            <button onclick="confirmResetData()"
+                                class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-display font-semibold text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>ล้างข้อมูลทั้งหมด</span>
+                            </button>
+                        </div>
+                        <p class="mt-3 text-xs text-slate-400">
+                            จำนวนข้อมูลแบบประเมินปัจจุบัน: <strong id="admin-eval-count" class="text-slate-700">0</strong> รายการ
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer with Subtle Owner Login Button -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p class="font-display text-slate-500 text-center sm:text-left">
+                © ระบบประเมินความพึงพอใจร้านอาหาร โรงเรียนสุราษฎร์ธานี ๒ (ส.ธ.๒)
+            </p>
+            <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 text-slate-400">
+                    <span class="w-2 h-2 rounded-full bg-st2pink-500"></span>
+                    <span class="w-2 h-2 rounded-full bg-st2green-500"></span>
+                    สีประจำโรงเรียน: ชมพู - เขียว
+                </span>
+                <button id="footer-admin-btn" onclick="openAdminLoginModal()"
+                    title="เข้าสู่ระบบสำหรับเจ้าของผู้สร้าง (Ctrl+Shift+A)"
+                    class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 hover:text-slate-500 transition px-2 py-1 rounded-lg hover:bg-slate-50">
+                    <i class="fa-solid fa-lock text-[10px]"></i>
+                    <span>ผู้ดูแลระบบ</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS & TOASTS (NO alert() OR confirm())                              -->
+    <!-- ===================================================================== -->
+
+    <!-- Admin Login Modal (Password NOT displayed on screen) -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl">
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 text-white flex items-center justify-center text-xl shadow-md mb-3">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-800">เข้าสู่ระบบผู้ดูแลระบบ</h3>
+                <p class="text-xs text-slate-500 mt-1">กรุณากรอกรหัสผ่านเพื่อเข้าถึงแดชบอร์ดวิเคราะห์ผลและจัดการระบบ</p>
+            </div>
+
+            <form id="admin-login-form" class="space-y-4">
+                <div>
+                    <label for="admin-password-input" class="block font-display font-semibold text-xs text-slate-600 mb-1.5">
+                        รหัสผ่านผู้ดูแลระบบ
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="admin-password-input" required autocomplete="current-password"
+                            placeholder="กรอกรหัสผ่าน..."
+                            class="w-full pl-4 pr-11 py-3 rounded-xl border-2 border-slate-200 text-sm focus:border-st2pink-500 focus:outline-none transition">
+                        <button type="button" onclick="togglePasswordVisibility()" tabindex="-1"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                            <i id="password-eye-icon" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                    <p id="admin-login-error" class="hidden text-xs text-rose-600 mt-1.5 font-medium">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+                    </p>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('admin-login-modal')"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-medium text-sm transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-st2pink-600 to-st2green-600 hover:opacity-95 text-white font-display font-semibold text-sm shadow-md transition">
+                        เข้าสู่ระบบ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Receipt Modal (With Auto-Recorded Timestamp & Ref ID) -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl">
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto rounded-full bg-st2green-100 text-st2green-600 flex items-center justify-center text-3xl mb-3">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="font-display font-bold text-xl text-slate-800">ส่งแบบประเมินสำเร็จเรียบร้อย!</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    ระบบได้บันทึกข้อมูลและเวลาการส่งของท่านโดยอัตโนมัติแล้ว
+                </p>
+            </div>
+
+            <!-- Auto-Timestamp Receipt Card -->
+            <div class="mt-5 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5 text-xs sm:text-sm">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                    <span class="text-slate-500 font-display">รหัสอ้างอิง (Ref ID)</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="receipt-ref-id" class="font-mono font-bold text-st2pink-600 bg-st2pink-50 px-2.5 py-0.5 rounded-lg border border-st2pink-200">-</span>
+                        <button type="button" onclick="copyReceiptRef()" title="คัดลอกรหัสอ้างอิง"
+                            class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center transition">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-display">ร้านอาหารที่ประเมิน</span>
+                    <span id="receipt-stall" class="font-semibold text-slate-800 text-right truncate max-w-[60%]">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-display">วันที่บันทึกอัตโนมัติ</span>
+                    <span id="receipt-date" class="font-display font-semibold text-st2green-700">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-display">เวลาที่บันทึกอัตโนมัติ</span>
+                    <span id="receipt-time" class="font-display font-semibold text-st2green-700">-</span>
+                </div>
+                <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-display">สถานะการบันทึก</span>
+                    <span id="receipt-sync-status" class="font-display font-semibold text-xs text-st2green-700">-</span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+                <button id="receipt-dashboard-btn" onclick="closeReceiptAndGoDashboard()"
+                    class="hidden flex-1 py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-display font-semibold text-sm shadow-sm transition">
+                    <i class="fa-solid fa-chart-pie mr-1"></i> ดูแดชบอร์ด
+                </button>
+                <button onclick="closeModal('receipt-modal')"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-st2pink-600 to-st2green-600 hover:opacity-95 text-white font-display font-semibold text-sm shadow-md transition">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> ทำแบบประเมินอีกครั้ง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Detail Modal (For History Table Inspection) -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-800">รายละเอียดบันทึกแบบประเมิน</h3>
+                    <p id="detail-modal-ref" class="text-xs font-mono text-st2pink-600 font-semibold mt-0.5">-</p>
+                </div>
+                <button onclick="closeModal('detail-modal')"
+                    class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-4 text-sm"></div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('detail-modal')"
+                    class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-display font-medium text-xs sm:text-sm transition">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-800">ยืนยันการดำเนินการ</h3>
+                    <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeModal('confirm-modal')"
+                    class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-medium text-sm transition">
+                    ยกเลิก
+                </button>
+                <button id="confirm-ok-btn"
+                    class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-display font-semibold text-sm transition shadow-sm">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // การตั้งค่าเชื่อมต่อ Google Sheets (Google Drive) อัตโนมัติ
+        // ให้นำ Web App URL ที่ลงท้ายด้วย /exec จาก Google Apps Script มาวางในเครื่องหมายคำพูดด้านล่าง
+        // ก่อนนำไฟล์ index.html ขึ้นใช้งานจริงบนเว็บไซต์
+        // =====================================================================
+        const DEFAULT_GOOGLE_SCRIPT_URL = "";
+
+        // ---------------------------------------------------------------------
+        // 1. CONSTANTS & 5-DIMENSION 14-QUESTION STRUCTURE
+        // ---------------------------------------------------------------------
+        const STORAGE_KEYS = {
+            EVALUATIONS: 'st2_cafeteria_evaluations_v3',
+            STALLS: 'st2_cafeteria_stalls_v3',
+            INITIALIZED: 'st2_cafeteria_init_v3',
+            ADMIN_PWD_HASH: 'st2_cafeteria_admin_pwd_hash_v1',
+            ADMIN_SESSION: 'st2_cafeteria_admin_session_v1',
+            SCRIPT_URL: 'st2_cafeteria_script_url_v1'
+        };
+
+        const DEFAULT_ADMIN_PASSWORD = 'st2admin';
+
+        // 5 Dimensions: 3 + 2 + 3 + 3 + 3 = 14 items
+        const DIMENSIONS = [
+            {
+                id: 'd1',
+                shortName: 'คุณภาพอาหาร',
+                title: 'ด้านที่ 1 ด้านคุณภาพอาหาร',
+                icon: 'fa-bowl-food',
+                color: 'text-st2pink-600 bg-st2pink-50',
+                questions: [
+                    { id: 'q1', num: 1, text: 'รสชาติอาหารอร่อยถูกปาก' },
+                    { id: 'q2', num: 2, text: 'ความสดใหม่สะอาดของอาหารและวัตถุดิบ' },
+                    { id: 'q3', num: 3, text: 'ความหลากหลายของเมนูอาหาร' }
+                ]
+            },
+            {
+                id: 'd2',
+                shortName: 'ราคาและความคุ้มค่า',
+                title: 'ด้านที่ 2 ด้านราคาและความคุ้มค่า',
+                icon: 'fa-tags',
+                color: 'text-amber-600 bg-amber-50',
+                questions: [
+                    { id: 'q4', num: 4, text: 'ความเหมาะสมของราคาอาหาร' },
+                    { id: 'q5', num: 5, text: 'ปริมาณอาหารเหมาะสมกับราคา' }
+                ]
+            },
+            {
+                id: 'd3',
+                shortName: 'การให้บริการ',
+                title: 'ด้านที่ 3 ด้านการให้บริการ',
+                icon: 'fa-face-smile',
+                color: 'text-indigo-600 bg-indigo-50',
+                questions: [
+                    { id: 'q6', num: 6, text: 'มารยาทและอัธยาศัยที่ดีของผู้จำหน่าย' },
+                    { id: 'q7', num: 7, text: 'ความรวดเร็วในการให้บริการและการจัดการคิว' },
+                    { id: 'q8', num: 8, text: 'การแต่งกายสะอาดถูกสุขลักษณะ (สวมผ้ากันเปื้อน หมวกคลุมผม)' }
+                ]
+            },
+            {
+                id: 'd4',
+                shortName: 'ความสะอาดและสุขอนามัย',
+                title: 'ด้านที่ 4 ด้านความสะอาดและสุขอนามัย',
+                icon: 'fa-hand-sparkles',
+                color: 'text-st2green-600 bg-st2green-50',
+                questions: [
+                    { id: 'q9', num: 9, text: 'ความสะอาดของภาชนะ ช้อนส้อม และอุปกรณ์' },
+                    { id: 'q10', num: 10, text: 'ความสะอาดบริเวณหน้าร้านและพื้นที่ปรุงอาหาร' },
+                    { id: 'q11', num: 11, text: 'การจัดเก็บอาหารอย่างปลอดภัยและถูกสุขอนามัย' }
+                ]
+            },
+            {
+                id: 'd5',
+                shortName: 'ความพึงพอใจโดยรวม',
+                title: 'ด้านที่ 5 ด้านความพึงพอใจโดยรวม',
+                icon: 'fa-heart',
+                color: 'text-teal-600 bg-teal-50',
+                questions: [
+                    { id: 'q12', num: 12, text: 'ความพึงพอใจต่อร้านอาหารนี้โดยรวม' },
+                    { id: 'q13', num: 13, text: 'ความต้องการกลับมาใช้บริการร้านอาหารนี้ซ้ำ' },
+                    { id: 'q14', num: 14, text: 'ความประทับใจต่อมาตรฐานโรงอาหารโรงเรียนโดยรวม' }
+                ]
+            }
+        ];
+
+        const ALL_QUESTIONS = DIMENSIONS.flatMap(d => d.questions.map(q => ({ ...q, dimId: d.id, dimTitle: d.title })));
+
+        const IMPROVE_TOPICS = [
+            'รสชาติ',
+            'ความสะอาด',
+            'ความรวดเร็ว',
+            'มารยาท',
+            'ราคา/ปริมาณ',
+            'ความหลากหลาย',
+            'อื่นๆ'
+        ];
+
+        const DEFAULT_STALLS = [
+            { id: 'stall_1', name: 'ร้านที่ 1 ข้าวราดแกง' },
+            { id: 'stall_2', name: 'ร้านที่ 2 ก๋วยเตี๋ยว' },
+            { id: 'stall_3', name: 'ร้านที่ 3 อาหารตามสั่ง' },
+            { id: 'stall_4', name: 'ร้านที่ 4 ข้าวมันไก่/ข้าวหมูแดง' },
+            { id: 'stall_5', name: 'ร้านที่ 5 เครื่องดื่มและน้ำผลไม้' },
+            { id: 'stall_6', name: 'ร้านที่ 6 ขนมหวานและเบเกอรี่' },
+            { id: 'stall_7', name: 'ร้านที่ 7 ผลไม้สดและของทานเล่น' }
+        ];
+
+        const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+        // ---------------------------------------------------------------------
+        // 2. APPLICATION STATE
+        // ---------------------------------------------------------------------
+        let evaluations = [];
+        let filteredEvaluations = [];
+        let stalls = [];
+        let formScores = {};
+        let isAdminMode = false;
+        let currentTab = 'evaluate';
+        let doughnutMode = 'role';
+        let radarChart = null;
+        let barChart = null;
+        let doughnutChart = null;
+        let confirmCallback = null;
+        let lastReceiptRefId = '';
+        let clockInterval = null;
+
+        // ---------------------------------------------------------------------
+        // 3. AUTO-TIMESTAMP & REF ID HELPERS (BUDDHIST ERA)
+        // ---------------------------------------------------------------------
+        function formatThaiDateBE(dateInput) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            if (isNaN(d.getTime())) return '-';
+            const day = d.getDate();
+            const month = THAI_MONTHS_SHORT[d.getMonth()];
+            const yearBE = d.getFullYear() + 543;
+            return `${day} ${month} ${yearBE}`;
+        }
+
+        function formatThaiTime(dateInput) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            if (isNaN(d.getTime())) return '-';
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss} น.`;
+        }
+
+        function buildTimestampMeta(dateInput) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            return {
+                createdAt: d.getTime(),
+                isoTimestamp: d.toISOString(),
+                thaiDate: formatThaiDateBE(d),
+                thaiTime: formatThaiTime(d)
+            };
+        }
+
+        function generateRefId(dateInput) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            const yy = String((d.getFullYear() + 543) % 100).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `ST2-${yy}${mm}${dd}-${rand}`;
+        }
+
+        function startLiveClock() {
+            const updateClock = () => {
+                const el = document.getElementById('live-thai-clock');
+                if (el) {
+                    const now = new Date();
+                    el.textContent = `${formatThaiDateBE(now)} เวลา ${formatThaiTime(now)}`;
+                }
+            };
+            updateClock();
+            if (clockInterval) clearInterval(clockInterval);
+            clockInterval = setInterval(updateClock, 1000);
+        }
+
+        function copyReceiptRef() {
+            if (!lastReceiptRefId) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(lastReceiptRefId)
+                    .then(() => showToast(`คัดลอกรหัสอ้างอิง ${lastReceiptRefId} แล้ว`, 'success'))
+                    .catch(() => showToast('ไม่สามารถคัดลอกรหัสอ้างอิงได้', 'error'));
+            } else {
+                showToast(`รหัสอ้างอิง: ${lastReceiptRefId}`, 'info');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 3.5 GOOGLE SHEETS CLOUD SYNC ENGINE
+        // ---------------------------------------------------------------------
+        function getScriptUrl() {
+            const saved = (localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '').trim();
+            return saved || (DEFAULT_GOOGLE_SCRIPT_URL || '').trim();
+        }
+
+        function updateCloudStatusBadges() {
+            const url = getScriptUrl();
+            const isConnected = Boolean(url);
+            const pendingCount = evaluations.filter(ev => ev.pendingSync).length;
+
+            const dashBadge = document.getElementById('dashboard-cloud-badge');
+            const adminBadge = document.getElementById('admin-cloud-badge');
+            const pendingBadge = document.getElementById('pending-sync-badge');
+            const urlInput = document.getElementById('script-url-input');
+
+            if (urlInput && document.activeElement !== urlInput) {
+                urlInput.value = url;
+            }
+            if (pendingBadge) {
+                pendingBadge.textContent = pendingCount;
+            }
+
+            const htmlConnected = `<span class="w-1.5 h-1.5 rounded-full bg-st2green-500 animate-pulse"></span> เชื่อมต่อ Google Sheets แล้ว`;
+            const htmlLocal = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> โหมดเก็บในเครื่อง (Local)`;
+
+            [dashBadge, adminBadge].forEach(el => {
+                if (!el) return;
+                if (isConnected) {
+                    el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-display font-semibold bg-st2green-50 text-st2green-700 border border-st2green-200';
+                    el.innerHTML = htmlConnected;
+                } else {
+                    el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-display font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                    el.innerHTML = htmlLocal;
+                }
+            });
+        }
+
+        async function saveAndTestScriptUrl() {
+            if (!isAdminMode) return;
+            const input = document.getElementById('script-url-input');
+            const btn = document.getElementById('btn-test-script');
+            const url = input.value.trim();
+
+            if (!url) {
+                localStorage.removeItem(STORAGE_KEYS.SCRIPT_URL);
+                updateCloudStatusBadges();
+                showToast('ล้าง URL แล้ว เปลี่ยนกลับเป็นโหมดเก็บในเครื่อง (Local)', 'info');
+                return;
+            }
+
+            if (!url.startsWith('https://script.google.com/') || !url.endsWith('/exec')) {
+                showToast('กรุณากรอก Google Apps Script Web App URL ที่ลงท้ายด้วย /exec', 'error');
+                return;
+            }
+
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังทดสอบ...</span>`;
+
+            try {
+                const res = await fetch(`${url}?action=ping`, { method: 'GET' });
+                const data = await res.json();
+                if (data && data.status === 'success') {
+                    localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+                    updateCloudStatusBadges();
+                    showToast('เชื่อมต่อ Google Sheets สำเร็จเรียบร้อย!', 'success');
+                    await syncFromCloud(false);
+                } else {
+                    throw new Error('Invalid response');
+                }
+            } catch (err) {
+                console.error('Ping error:', err);
+                showToast('ไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบว่า Deploy เป็น "ทุกคน (Anyone)" แล้ว', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        async function fetchShopsFromCloud() {
+            const url = getScriptUrl();
+            if (!url) return;
+            try {
+                const res = await fetch(`${url}?action=getShops`, { method: 'GET' });
+                const data = await res.json();
+                if (data && data.status === 'success' && Array.isArray(data.shops) && data.shops.length > 0) {
+                    stalls = data.shops;
+                    saveStalls();
+                    renderStallSelectors();
+                    renderAdminStalls();
+                }
+            } catch (err) {
+                console.warn('Unable to fetch shops from cloud, using local list:', err);
+            }
+        }
+
+        async function saveShopsToCloud() {
+            const url = getScriptUrl();
+            if (!url) return;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveShops', shops: stalls })
+                });
+            } catch (err) {
+                console.warn('Failed to sync shops to cloud:', err);
+                showToast('บันทึกร้านในเครื่องแล้ว แต่ไม่สามารถซิงค์ขึ้น Google Sheets ได้', 'error');
+            }
+        }
+
+        async function syncFromCloud(showNotification = false) {
+            const url = getScriptUrl();
+            if (!url) {
+                if (showNotification) showToast('ยังไม่ได้ตั้งค่า Google Apps Script URL ในหน้าจัดการระบบ', 'info');
+                return;
+            }
+
+            const icon = document.getElementById('sync-cloud-icon');
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                const res = await fetch(`${url}?action=getAll`, { method: 'GET' });
+                const data = await res.json();
+                if (data && data.status === 'success') {
+                    const cloudRecords = Array.isArray(data.records) ? data.records : [];
+                    // Keep any local records that are still pendingSync and not yet in cloud
+                    const cloudRefIds = new Set(cloudRecords.map(r => r.refId));
+                    const localPending = evaluations.filter(ev => ev.pendingSync && !cloudRefIds.has(ev.refId));
+
+                    evaluations = [...localPending, ...cloudRecords].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    saveEvaluations();
+
+                    if (Array.isArray(data.shops) && data.shops.length > 0) {
+                        stalls = data.shops;
+                        saveStalls();
+                        renderStallSelectors();
+                        renderAdminStalls();
+                    }
+
+                    updateCloudStatusBadges();
+                    if (isAdminMode) updateDashboard();
+                    if (showNotification) {
+                        showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${cloudRecords.length} รายการ)`, 'success');
+                    }
+                } else {
+                    throw new Error('Invalid getAll response');
+                }
+            } catch (err) {
+                console.error('Sync from cloud error:', err);
+                if (showNotification) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือ URL', 'error');
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        async function syncPendingRecords() {
+            if (!isAdminMode) return;
+            const url = getScriptUrl();
+            if (!url) {
+                showToast('กรุณาตั้งค่าและบันทึก Google Apps Script URL ก่อน', 'error');
+                return;
+            }
+
+            const pendingList = evaluations.filter(ev => ev.pendingSync);
+            if (pendingList.length === 0) {
+                showToast('ไม่มีข้อมูลค้างส่งในเครื่อง ข้อมูลทั้งหมดซิงค์แล้ว', 'info');
+                return;
+            }
+
+            const btn = document.getElementById('btn-sync-pending');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังส่ง ${pendingList.length} รายการ...</span>`;
+
+            let successCount = 0;
+            for (const rec of pendingList) {
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'submit', record: rec })
+                    });
+                    const data = await res.json();
+                    if (data && data.status === 'success') {
+                        rec.pendingSync = false;
+                        successCount++;
+                    }
+                } catch (err) {
+                    console.error('Failed to sync pending record:', rec.refId, err);
+                }
+            }
+
+            saveEvaluations();
+            updateCloudStatusBadges();
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            updateCloudStatusBadges();
+
+            if (successCount > 0) {
+                showToast(`ส่งข้อมูลที่ค้างขึ้น Google Sheets สำเร็จ ${successCount} รายการ`, 'success');
+                await syncFromCloud(false);
+            } else {
+                showToast('ไม่สามารถส่งข้อมูลที่ค้างได้ กรุณาตรวจสอบการเชื่อมต่อ', 'error');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. CRYPTO HASHING (SHA-256 + FALLBACK) & ADMIN ACCESS CONTROL
+        // ---------------------------------------------------------------------
+        async function hashPassword(text) {
+            const salted = 'ST2_CAFETERIA_SALT::' + text;
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(salted);
+                    const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    return 'sha256:' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {
+                console.warn('Web Crypto unavailable, using fallback hash.');
+            }
+            let h1 = 0xdeadbeef ^ salted.length;
+            let h2 = 0x41c6ce57 ^ salted.length;
+            for (let i = 0; i < salted.length; i++) {
+                const ch = salted.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return 'fb:' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+        }
+
+        async function getStoredPasswordHash() {
+            let stored = localStorage.getItem(STORAGE_KEYS.ADMIN_PWD_HASH);
+            if (!stored) {
+                stored = await hashPassword(DEFAULT_ADMIN_PASSWORD);
+                localStorage.setItem(STORAGE_KEYS.ADMIN_PWD_HASH, stored);
+            }
+            return stored;
+        }
+
+        async function verifyAdminPassword(inputPassword) {
+            const storedHash = await getStoredPasswordHash();
+            const inputHash = await hashPassword(inputPassword);
+            return inputHash === storedHash;
+        }
+
+        function applyAdminUIState() {
+            const navWrapper = document.getElementById('admin-nav-wrapper');
+            const mobileStatus = document.getElementById('admin-status-mobile');
+            const footerBtn = document.getElementById('footer-admin-btn');
+            const receiptDashBtn = document.getElementById('receipt-dashboard-btn');
+
+            if (isAdminMode) {
+                navWrapper.classList.remove('hidden');
+                navWrapper.classList.add('flex');
+                mobileStatus.classList.remove('hidden');
+                mobileStatus.classList.add('flex');
+                footerBtn.classList.add('hidden');
+                receiptDashBtn.classList.remove('hidden');
+            } else {
+                navWrapper.classList.add('hidden');
+                navWrapper.classList.remove('flex');
+                mobileStatus.classList.add('hidden');
+                mobileStatus.classList.remove('flex');
+                footerBtn.classList.remove('hidden');
+                receiptDashBtn.classList.add('hidden');
+
+                document.getElementById('panel-dashboard').classList.add('hidden');
+                document.getElementById('panel-admin').classList.add('hidden');
+                document.getElementById('panel-evaluate').classList.remove('hidden');
+                currentTab = 'evaluate';
+            }
+        }
+
+        function openAdminLoginModal() {
+            if (isAdminMode) {
+                switchTab('dashboard');
+                return;
+            }
+            const input = document.getElementById('admin-password-input');
+            const errEl = document.getElementById('admin-login-error');
+            input.value = '';
+            input.type = 'password';
+            document.getElementById('password-eye-icon').className = 'fa-regular fa-eye text-sm';
+            errEl.classList.add('hidden');
+            openModal('admin-login-modal');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('admin-password-input');
+            const icon = document.getElementById('password-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash text-sm';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye text-sm';
+            }
+        }
+
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pwdInput = document.getElementById('admin-password-input');
+            const errEl = document.getElementById('admin-login-error');
+            const isValid = await verifyAdminPassword(pwdInput.value);
+
+            if (isValid) {
+                isAdminMode = true;
+                sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, '1');
+                closeModal('admin-login-modal');
+                applyAdminUIState();
+                switchTab('dashboard');
+                showToast('เข้าสู่โหมดผู้ดูแลระบบเรียบร้อยแล้ว', 'success');
+                if (getScriptUrl()) syncFromCloud(false);
+            } else {
+                errEl.classList.remove('hidden');
+                pwdInput.select();
+            }
+        });
+
+        function logoutAdmin() {
+            isAdminMode = false;
+            sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+            applyAdminUIState();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('ออกจากระบบและซ่อนเมนูผู้ดูแลเรียบร้อยแล้ว', 'info');
+        }
+
+        // Keyboard shortcut: Ctrl+Shift+A (or Cmd+Shift+A)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                if (!isAdminMode) openAdminLoginModal();
+                else switchTab('dashboard');
+            }
+        });
+
+        document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isAdminMode) return;
+
+            const oldPwd = document.getElementById('old-password').value;
+            const newPwd = document.getElementById('new-password').value;
+            const confirmPwd = document.getElementById('confirm-new-password').value;
+
+            const isOldValid = await verifyAdminPassword(oldPwd);
+            if (!isOldValid) {
+                showToast('รหัสผ่านเดิมไม่ถูกต้อง', 'error');
+                return;
+            }
+            if (newPwd.length < 4) {
+                showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            if (newPwd !== confirmPwd) {
+                showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
+                return;
+            }
+
+            const newHash = await hashPassword(newPwd);
+            localStorage.setItem(STORAGE_KEYS.ADMIN_PWD_HASH, newHash);
+            e.target.reset();
+            showToast('เปลี่ยนรหัสผ่านผู้ดูแลระบบเรียบร้อยแล้ว', 'success');
+        });
+
+        // ---------------------------------------------------------------------
+        // 5. LOCALSTORAGE PERSISTENCE
+        // ---------------------------------------------------------------------
+        function loadFromStorage() {
+            try {
+                const savedStalls = localStorage.getItem(STORAGE_KEYS.STALLS);
+                stalls = savedStalls ? JSON.parse(savedStalls) : [...DEFAULT_STALLS];
+                if (!Array.isArray(stalls) || stalls.length === 0) stalls = [...DEFAULT_STALLS];
+
+                const savedEvals = localStorage.getItem(STORAGE_KEYS.EVALUATIONS);
+                evaluations = savedEvals ? JSON.parse(savedEvals) : [];
+                if (!Array.isArray(evaluations)) evaluations = [];
+
+                // Auto-load 18 realistic sample records on first visit (only in Local mode)
+                const initialized = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
+                if (!initialized && evaluations.length === 0 && !getScriptUrl()) {
+                    evaluations = generateSampleRecords();
+                    saveEvaluations();
+                    saveStalls();
+                    localStorage.setItem(STORAGE_KEYS.INITIALIZED, '1');
+                }
+            } catch (err) {
+                console.error('Error loading storage:', err);
+                stalls = [...DEFAULT_STALLS];
+                evaluations = [];
+            }
+            // Ensure sorted newest first
+            evaluations.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            updateCounters();
+        }
+
+        function saveEvaluations() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.EVALUATIONS, JSON.stringify(evaluations));
+            } catch (err) {
+                console.error('Error saving evaluations:', err);
+                showToast('ไม่สามารถบันทึกข้อมูลลง localStorage ได้', 'error');
+            }
+            updateCounters();
+        }
+
+        function saveStalls() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.STALLS, JSON.stringify(stalls));
+            } catch (err) {
+                console.error('Error saving stalls:', err);
+            }
+        }
+
+        function updateCounters() {
+            const navBadge = document.getElementById('nav-count-badge');
+            const adminCount = document.getElementById('admin-eval-count');
+            if (navBadge) navBadge.textContent = evaluations.length;
+            if (adminCount) adminCount.textContent = evaluations.length;
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. EVALUATION FORM RENDERING & SUBMISSION (WITH AUTO-TIMESTAMP)
+        // ---------------------------------------------------------------------
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = DIMENSIONS.map(dim => `
+                <div class="rounded-2xl border border-slate-200/90 overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl ${dim.color} flex items-center justify-center text-sm shrink-0">
+                            <i class="fa-solid ${dim.icon}"></i>
+                        </div>
+                        <h4 class="font-display font-bold text-sm sm:text-base text-slate-800">${dim.title}</h4>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${dim.questions.map(q => `
+                            <div id="question-row-${q.id}" class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-50/50 transition">
+                                <div class="text-sm sm:text-base text-slate-700 font-medium leading-snug">
+                                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-display font-bold mr-2">${q.num}</span>
+                                    ${q.text}
+                                </div>
+                                <div class="flex items-center justify-between md:justify-end gap-1.5 sm:gap-2 shrink-0" role="radiogroup" aria-label="${q.text}">
+                                    ${[1, 2, 3, 4, 5].map(val => `
+                                        <button type="button"
+                                            id="btn-${q.id}-${val}"
+                                            onclick="selectScore('${q.id}', ${val})"
+                                            class="likert-btn flex-1 md:flex-none w-11 sm:w-12 h-11 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-display font-bold text-sm hover:border-st2pink-300 flex flex-col items-center justify-center">
+                                            <span>${val}</span>
+                                            <span class="text-[9px] font-normal opacity-80 leading-none mt-0.5 hidden sm:block">${getShortRatingLabel(val)}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderImproveTopics() {
+            const container = document.getElementById('improve-topics-container');
+            container.innerHTML = IMPROVE_TOPICS.map(topic => `
+                <label class="cursor-pointer select-none">
+                    <input type="checkbox" name="improveTopics" value="${escapeHtml(topic)}" class="peer sr-only">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-slate-700 text-xs font-display font-medium peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 hover:bg-amber-100/60 transition">
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                        ${escapeHtml(topic)}
+                    </span>
+                </label>
+            `).join('');
+        }
+
+        function getShortRatingLabel(val) {
+            return { 5: 'มากสุด', 4: 'มาก', 3: 'กลาง', 2: 'น้อย', 1: 'น้อยสุด' }[val] || '';
+        }
+
+        function selectScore(qId, val) {
+            formScores[qId] = val;
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`btn-${qId}-${i}`);
+                if (!btn) continue;
+                btn.classList.remove('selected-1', 'selected-2', 'selected-3', 'selected-4', 'selected-5');
+                if (i === val) btn.classList.add(`selected-${val}`);
+            }
+            const row = document.getElementById(`question-row-${qId}`);
+            if (row) row.classList.remove('bg-rose-50/70');
+            updateFormProgress();
+        }
+
+        function updateFormProgress() {
+            const count = Object.keys(formScores).length;
+            const pct = Math.round((count / ALL_QUESTIONS.length) * 100);
+            const textEl = document.getElementById('form-progress-text');
+            const barEl = document.getElementById('form-progress-bar');
+
+            textEl.textContent = `${count} / ${ALL_QUESTIONS.length} ข้อ`;
+            textEl.className = count === ALL_QUESTIONS.length
+                ? 'text-sm font-display font-bold text-st2green-600'
+                : 'text-sm font-display font-bold text-st2pink-600';
+            barEl.style.width = `${pct}%`;
+        }
+
+        function handleRoleChange() {
+            const role = document.querySelector('input[name="role"]:checked')?.value || 'นักเรียน';
+            const gradeContainer = document.getElementById('grade-container');
+            if (gradeContainer) {
+                gradeContainer.classList.toggle('hidden', role !== 'นักเรียน');
+            }
+        }
+
+        function handleImproveStallChange() {
+            const selectEl = document.getElementById('improve-stall-select');
+            const boxEl = document.getElementById('improve-details-box');
+            const nameEl = document.getElementById('improve-selected-name');
+            const selected = selectEl ? selectEl.value : '';
+
+            if (selected) {
+                boxEl.classList.remove('hidden');
+                nameEl.textContent = selected;
+            } else {
+                boxEl.classList.add('hidden');
+                nameEl.textContent = '';
+                document.querySelectorAll('input[name="improveTopics"]').forEach(cb => { cb.checked = false; });
+                const detailEl = document.getElementById('improve-detail-text');
+                if (detailEl) detailEl.value = '';
+            }
+        }
+
+        function renderStallSelectors() {
+            const stallSelect = document.getElementById('stall-select');
+            const favSelect = document.getElementById('favorite-stall-select');
+            const impSelect = document.getElementById('improve-stall-select');
+            const filterStall = document.getElementById('filter-stall');
+
+            const currentMain = stallSelect ? stallSelect.value : '';
+            const currentFilter = filterStall ? filterStall.value : 'ALL';
+
+            const optionsHtml = stalls.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+
+            if (stallSelect) {
+                stallSelect.innerHTML = optionsHtml;
+                if (currentMain && stalls.some(s => s.name === currentMain)) {
+                    stallSelect.value = currentMain;
+                }
+            }
+            if (favSelect) {
+                favSelect.innerHTML = `<option value="">-- ไม่ระบุ / เลือกร้านที่ชอบที่สุด --</option>` + optionsHtml;
+            }
+            if (impSelect) {
+                impSelect.innerHTML = `<option value="">-- ไม่มี / ไม่ระบุร้านที่ควรปรับปรุง --</option>` + optionsHtml;
+            }
+            if (filterStall) {
+                filterStall.innerHTML = `<option value="ALL">ร้านอาหาร: ทั้งหมด</option>` + optionsHtml;
+                if (currentFilter === 'ALL' || stalls.some(s => s.name === currentFilter)) {
+                    filterStall.value = currentFilter;
+                }
+            }
+        }
+
+        // Handle Form Submission with Automatic Timestamp, Ref ID & Google Sheets Cloud Sync
+        document.getElementById('evaluation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const missing = ALL_QUESTIONS.find(q => !formScores[q.id]);
+            if (missing) {
+                const row = document.getElementById(`question-row-${missing.id}`);
+                if (row) {
+                    row.classList.add('bg-rose-50/70');
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`กรุณาให้คะแนนข้อที่ ${missing.num}: ${missing.text}`, 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-eval-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังบันทึกข้อมูล...</span>`;
+
+            const now = new Date();
+            const tsMeta = buildTimestampMeta(now);
+            const refId = generateRefId(now);
+
+            const role = document.querySelector('input[name="role"]:checked')?.value || 'นักเรียน';
+            const grade = role === 'นักเรียน' ? (document.querySelector('input[name="grade"]:checked')?.value || 'ม.1') : '-';
+            const stall = document.getElementById('stall-select').value;
+            const favoriteStall = document.getElementById('favorite-stall-select').value;
+            const improveStall = document.getElementById('improve-stall-select').value;
+            const improveTopics = improveStall
+                ? Array.from(document.querySelectorAll('input[name="improveTopics"]:checked')).map(cb => cb.value)
+                : [];
+            const improveDetail = improveStall ? document.getElementById('improve-detail-text').value.trim() : '';
+            const commentGeneral = document.getElementById('comment-general').value.trim();
+
+            const record = {
+                id: 'eval_' + tsMeta.createdAt + '_' + Math.random().toString(36).slice(2, 6),
+                refId,
+                role,
+                grade,
+                stall,
+                scores: { ...formScores },
+                favoriteStall,
+                improveStall,
+                improveTopics,
+                improveDetail,
+                commentGeneral,
+                createdAt: tsMeta.createdAt,
+                isoTimestamp: tsMeta.isoTimestamp,
+                thaiDate: tsMeta.thaiDate,
+                thaiTime: tsMeta.thaiTime,
+                pendingSync: false
+            };
+
+            const scriptUrl = getScriptUrl();
+            let syncStatusText = 'บันทึกข้อมูลในเครื่องเรียบร้อยแล้ว';
+            let syncStatusClass = 'font-display font-semibold text-xs text-slate-600';
+
+            if (scriptUrl) {
+                try {
+                    const res = await fetch(scriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'submit', record })
+                    });
+                    const data = await res.json();
+                    if (data && data.status === 'success') {
+                        record.pendingSync = false;
+                        syncStatusText = 'บันทึกเข้าสู่ Google Sheets เรียบร้อยแล้ว';
+                        syncStatusClass = 'font-display font-semibold text-xs text-st2green-700';
+                    } else {
+                        throw new Error('Server returned error');
+                    }
+                } catch (err) {
+                    console.warn('Cloud submit failed, saving locally for later sync:', err);
+                    record.pendingSync = true;
+                    syncStatusText = 'บันทึกในเครื่องแล้ว (รอซิงค์ขึ้น Google Sheets)';
+                    syncStatusClass = 'font-display font-semibold text-xs text-amber-600';
+                }
+            }
+
+            evaluations.unshift(record);
+            saveEvaluations();
+            updateCloudStatusBadges();
+
+            // Reset form
+            formScores = {};
+            renderQuestions();
+            updateFormProgress();
+            document.getElementById('favorite-stall-select').value = '';
+            document.getElementById('improve-stall-select').value = '';
+            handleImproveStallChange();
+            document.getElementById('comment-general').value = '';
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+
+            // Populate & Show Success Receipt Modal
+            lastReceiptRefId = refId;
+            document.getElementById('receipt-ref-id').textContent = refId;
+            document.getElementById('receipt-stall').textContent = stall;
+            document.getElementById('receipt-date').textContent = tsMeta.thaiDate;
+            document.getElementById('receipt-time').textContent = tsMeta.thaiTime;
+            const syncEl = document.getElementById('receipt-sync-status');
+            if (syncEl) {
+                syncEl.textContent = syncStatusText;
+                syncEl.className = syncStatusClass;
+            }
+
+            if (isAdminMode) updateDashboard();
+            openModal('receipt-modal');
+        });
+
+        // ---------------------------------------------------------------------
+        // 7. ANALYTICS ENGINE & DASHBOARD (ADMIN ONLY)
+        // ---------------------------------------------------------------------
+        function calculateStats(values) {
+            const n = values.length;
+            if (n === 0) return { mean: 0, sd: 0 };
+            const mean = values.reduce((a, b) => a + b, 0) / n;
+            if (n === 1) return { mean, sd: 0 };
+            const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1);
+            return { mean, sd: Math.sqrt(variance) };
+        }
+
+        function getRecordMean(ev) {
+            const vals = ALL_QUESTIONS.map(q => Number(ev.scores?.[q.id])).filter(v => v >= 1 && v <= 5);
+            return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+        }
+
+        function getInterpretation(mean) {
+            if (mean === 0) return { label: '-', badge: 'bg-slate-100 text-slate-500' };
+            if (mean >= 4.51) return { label: 'มากที่สุด', badge: 'bg-st2green-100 text-st2green-700' };
+            if (mean >= 3.51) return { label: 'มาก', badge: 'bg-emerald-50 text-emerald-700' };
+            if (mean >= 2.51) return { label: 'ปานกลาง', badge: 'bg-amber-100 text-amber-700' };
+            if (mean >= 1.51) return { label: 'น้อย', badge: 'bg-orange-100 text-orange-700' };
+            return { label: 'น้อยที่สุด', badge: 'bg-rose-100 text-rose-700' };
+        }
+
+        function matchesTimeRange(createdAt, range) {
+            if (range === 'ALL') return true;
+            const now = new Date();
+            const ts = Number(createdAt) || 0;
+            if (range === 'TODAY') {
+                const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                return ts >= startOfToday;
+            }
+            if (range === '7D') {
+                return ts >= (Date.now() - 7 * 24 * 60 * 60 * 1000);
+            }
+            if (range === '30D') {
+                return ts >= (Date.now() - 30 * 24 * 60 * 60 * 1000);
+            }
+            return true;
+        }
+
+        function getTimeRangeLabel(range) {
+            return { ALL: 'ทั้งหมด', TODAY: 'วันนี้', '7D': '7 วันล่าสุด', '30D': '30 วันล่าสุด' }[range] || 'ทั้งหมด';
+        }
+
+        function updateDashboard() {
+            if (!isAdminMode) return;
+
+            const emptyBanner = document.getElementById('empty-data-banner');
+            emptyBanner.classList.toggle('hidden', evaluations.length > 0);
+
+            const filterTime = document.getElementById('filter-time').value;
+            const filterStall = document.getElementById('filter-stall').value;
+            const filterRole = document.getElementById('filter-role').value;
+
+            const filtered = evaluations
+                .filter(ev => {
+                    const mTime = matchesTimeRange(ev.createdAt, filterTime);
+                    const mStall = filterStall === 'ALL' || ev.stall === filterStall;
+                    const mRole = filterRole === 'ALL' || ev.role === filterRole;
+                    return mTime && mStall && mRole;
+                })
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            filteredEvaluations = filtered;
+
+            document.getElementById('filter-summary-text').textContent =
+                `แสดงผล ${filtered.length} รายการ (จากทั้งหมด ${evaluations.length} รายการ) | ช่วงเวลา: ${getTimeRangeLabel(filterTime)}`;
+            document.getElementById('print-filter-text').textContent =
+                `ขอบเขตข้อมูล: ${filterStall === 'ALL' ? 'ทุกร้านอาหาร' : filterStall} | ${filterRole === 'ALL' ? 'ผู้ตอบทุกสถานะ' : filterRole}`;
+
+            // Data Date Range for Print Report
+            if (filtered.length > 0) {
+                const newest = filtered[0].thaiDate || formatThaiDateBE(filtered[0].createdAt);
+                const oldest = filtered[filtered.length - 1].thaiDate || formatThaiDateBE(filtered[filtered.length - 1].createdAt);
+                document.getElementById('print-range-text').textContent =
+                    `ช่วงเวลาของข้อมูล (${getTimeRangeLabel(filterTime)}): ${oldest} - ${newest}`;
+            } else {
+                document.getElementById('print-range-text').textContent = `ช่วงเวลาของข้อมูล: ไม่มีข้อมูล`;
+            }
+
+            // Overall flat scores & satisfaction rate
+            const allScoresFlat = [];
+            let satisfiedCount = 0;
+            filtered.forEach(ev => {
+                const vals = ALL_QUESTIONS.map(q => Number(ev.scores?.[q.id])).filter(v => v >= 1 && v <= 5);
+                vals.forEach(v => allScoresFlat.push(v));
+                if (vals.length) {
+                    const indMean = vals.reduce((a, b) => a + b, 0) / vals.length;
+                    if (indMean >= 3.51) satisfiedCount++;
+                }
+            });
+
+            const overall = calculateStats(allScoresFlat);
+            const interp = getInterpretation(overall.mean);
+            const satRate = filtered.length ? (satisfiedCount / filtered.length) * 100 : 0;
+
+            // Update 4 KPI Cards
+            document.getElementById('kpi-total').textContent = filtered.length.toLocaleString('th-TH');
+            document.getElementById('kpi-sd-sub').textContent = `ส่วนเบี่ยงเบนมาตรฐานรวม (S.D.): ${overall.sd.toFixed(2)}`;
+
+            document.getElementById('kpi-mean').textContent = overall.mean.toFixed(2);
+            const badgeEl = document.getElementById('kpi-interp-badge');
+            badgeEl.textContent = interp.label;
+            badgeEl.className = `px-2.5 py-0.5 rounded-full text-xs font-display font-semibold ${interp.badge}`;
+            document.getElementById('kpi-mean-bar').style.width = `${(overall.mean / 5) * 100}%`;
+
+            document.getElementById('kpi-sat-rate').textContent = satRate.toFixed(1);
+            document.getElementById('kpi-sat-sub').textContent = `${satisfiedCount} จาก ${filtered.length} คน (เฉลี่ย ≥ 3.51)`;
+
+            if (filtered.length > 0) {
+                const latest = filtered[0];
+                document.getElementById('kpi-latest-date').textContent = latest.thaiDate || formatThaiDateBE(latest.createdAt);
+                document.getElementById('kpi-latest-time').textContent = `เวลา ${latest.thaiTime || formatThaiTime(latest.createdAt)}`;
+                document.getElementById('kpi-latest-ref').textContent = `รหัสอ้างอิง: ${latest.refId || '-'}`;
+            } else {
+                document.getElementById('kpi-latest-date').textContent = '-';
+                document.getElementById('kpi-latest-time').textContent = 'ยังไม่มีการส่งข้อมูล';
+                document.getElementById('kpi-latest-ref').textContent = 'รหัสอ้างอิง: -';
+            }
+
+            // Stall rankings for Horizontal Bar Chart
+            const stallMap = {};
+            filtered.forEach(ev => {
+                if (!stallMap[ev.stall]) stallMap[ev.stall] = [];
+                const m = getRecordMean(ev);
+                if (m > 0) stallMap[ev.stall].push(m);
+            });
+            const stallRankings = Object.entries(stallMap)
+                .map(([name, avgs]) => ({ name, mean: calculateStats(avgs).mean, count: avgs.length }))
+                .sort((a, b) => b.mean - a.mean);
+
+            // Dimension & Question Stats
+            const dimStats = DIMENSIONS.map(dim => {
+                const dimValues = [];
+                const qStats = dim.questions.map(q => {
+                    const vals = filtered.map(ev => Number(ev.scores?.[q.id])).filter(v => v >= 1 && v <= 5);
+                    vals.forEach(v => dimValues.push(v));
+                    return { ...q, ...calculateStats(vals), count: vals.length };
+                });
+                return { ...dim, ...calculateStats(dimValues), qStats };
+            });
+
+            updateExecutiveInsights(dimStats, filtered.length);
+            renderFavoriteSummary(filtered);
+            renderImproveSummary(filtered);
+            renderStatsTable(dimStats, overall, filtered.length);
+            renderComments(filtered);
+            renderHistoryTable();
+
+            renderRadarChart(dimStats);
+            renderBarChart(stallRankings);
+            renderDoughnutChart(filtered);
+        }
+
+        function updateExecutiveInsights(dimStats, count) {
+            const bestEl = document.getElementById('insight-best');
+            const worstEl = document.getElementById('insight-worst');
+            if (count === 0) {
+                bestEl.textContent = 'ยังไม่มีข้อมูลการประเมินในช่วงเวลาและเงื่อนไขที่เลือก';
+                worstEl.textContent = 'ยังไม่มีข้อมูลสำหรับวิเคราะห์ประเด็นที่ควรปรับปรุง';
+                return;
+            }
+            const sortedDims = [...dimStats].sort((a, b) => b.mean - a.mean);
+            const bestDim = sortedDims[0];
+            const worstDim = sortedDims[sortedDims.length - 1];
+            const allQ = dimStats.flatMap(d => d.qStats).sort((a, b) => b.mean - a.mean);
+            const bestQ = allQ[0];
+            const worstQ = allQ[allQ.length - 1];
+
+            bestEl.innerHTML = `<strong>${bestDim.title}</strong> ได้คะแนนเฉลี่ยสูงสุดที่ <strong class="text-st2green-700">${bestDim.mean.toFixed(2)}</strong> (${getInterpretation(bestDim.mean).label}) โดยเฉพาะข้อ <em>"${bestQ.text}"</em> (x̄ = ${bestQ.mean.toFixed(2)})`;
+            worstEl.innerHTML = `<strong>${worstDim.title}</strong> มีคะแนนเฉลี่ยต่ำสุดที่ <strong class="text-st2pink-700">${worstDim.mean.toFixed(2)}</strong> (${getInterpretation(worstDim.mean).label}) ควรเร่งพัฒนาข้อ <em>"${worstQ.text}"</em> (x̄ = ${worstQ.mean.toFixed(2)})`;
+        }
+
+        function renderFavoriteSummary(filtered) {
+            const container = document.getElementById('favorite-stalls-list');
+            const badge = document.getElementById('favorite-total-badge');
+            const counts = {};
+            let totalVotes = 0;
+
+            filtered.forEach(ev => {
+                if (ev.favoriteStall) {
+                    counts[ev.favoriteStall] = (counts[ev.favoriteStall] || 0) + 1;
+                    totalVotes++;
+                }
+            });
+
+            badge.textContent = `${totalVotes} โหวต`;
+            const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">ยังไม่มีข้อมูลโหวตร้านที่ชอบที่สุด</div>`;
+                return;
+            }
+
+            container.innerHTML = sorted.slice(0, 5).map(([name, votes], idx) => {
+                const pct = ((votes / totalVotes) * 100).toFixed(1);
+                const rankBadge = idx === 0
+                    ? 'bg-st2pink-600 text-white'
+                    : (idx === 1 ? 'bg-st2green-600 text-white' : 'bg-slate-200 text-slate-700');
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs sm:text-sm">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-5 h-5 rounded-full ${rankBadge} text-[11px] font-display font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                                <span class="font-medium text-slate-700 truncate">${escapeHtml(name)}</span>
+                            </div>
+                            <span class="font-display font-semibold text-st2pink-600 shrink-0 ml-2">${votes} คน (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                            <div class="bg-gradient-to-r from-st2pink-500 to-st2green-500 h-2 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderImproveSummary(filtered) {
+            const container = document.getElementById('improve-stalls-list');
+            const badge = document.getElementById('improve-total-badge');
+            const withImprove = filtered.filter(ev => ev.improveStall);
+            badge.textContent = `${withImprove.length} รายการ`;
+
+            if (withImprove.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">ยังไม่มีข้อมูลข้อเสนอแนะร้านที่ควรปรับปรุง</div>`;
+                return;
+            }
+
+            const grouped = {};
+            withImprove.forEach(ev => {
+                if (!grouped[ev.improveStall]) {
+                    grouped[ev.improveStall] = { count: 0, topics: {}, entries: [] };
+                }
+                grouped[ev.improveStall].count++;
+                (ev.improveTopics || []).forEach(t => {
+                    grouped[ev.improveStall].topics[t] = (grouped[ev.improveStall].topics[t] || 0) + 1;
+                });
+                grouped[ev.improveStall].entries.push({
+                    detail: ev.improveDetail || (ev.improveTopics?.length ? `เสนอปรับปรุงด้าน: ${ev.improveTopics.join(', ')}` : 'ระบุให้ปรับปรุง'),
+                    dateStr: `${ev.thaiDate || formatThaiDateBE(ev.createdAt)} ${ev.thaiTime || formatThaiTime(ev.createdAt)}`
+                });
+            });
+
+            const sorted = Object.entries(grouped).sort((a, b) => b[1].count - a[1].count);
+
+            container.innerHTML = sorted.map(([name, info]) => {
+                const topicTags = Object.entries(info.topics)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([t, c]) => `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-display font-medium">${escapeHtml(t)} (${c})</span>`)
+                    .join('');
+
+                const entryItems = info.entries.slice(0, 3).map(en => `
+                    <li class="text-xs text-slate-600 leading-relaxed flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                        <span>• ${escapeHtml(en.detail)}</span>
+                        <span class="text-[10px] text-slate-400 font-display shrink-0"><i class="fa-regular fa-clock mr-0.5"></i>${escapeHtml(en.dateStr)}</span>
+                    </li>
+                `).join('');
+
+                return `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-display font-bold text-sm text-slate-800">${escapeHtml(name)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-700 text-[11px] font-display font-semibold">${info.count} รายการ</span>
+                        </div>
+                        ${topicTags ? `<div class="flex flex-wrap gap-1.5">${topicTags}</div>` : ''}
+                        <ul class="space-y-1.5 pt-1.5 border-t border-amber-200/50">${entryItems}</ul>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderStatsTable(dimStats, overall, count) {
+            const tbody = document.getElementById('stats-table-body');
+            if (count === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">ยังไม่มีข้อมูลสำหรับคำนวณค่าสถิติ</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            dimStats.forEach(dim => {
+                const dInterp = getInterpretation(dim.mean);
+                html += `
+                    <tr class="bg-slate-50/90 font-display font-semibold text-slate-800">
+                        <td colspan="2" class="py-2.5 px-4">${dim.title}</td>
+                        <td class="py-2.5 px-4 text-center text-st2green-700">${dim.mean.toFixed(2)}</td>
+                        <td class="py-2.5 px-4 text-center text-slate-600">${dim.sd.toFixed(2)}</td>
+                        <td class="py-2.5 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs ${dInterp.badge}">${dInterp.label}</span></td>
+                    </tr>`;
+                dim.qStats.forEach(q => {
+                    const qInterp = getInterpretation(q.mean);
+                    html += `
+                        <tr class="hover:bg-slate-50/60 transition">
+                            <td class="py-2.5 px-4 text-center text-slate-500 font-medium">${q.num}</td>
+                            <td class="py-2.5 px-4 text-slate-700">${q.text}</td>
+                            <td class="py-2.5 px-4 text-center font-semibold text-slate-800">${q.mean.toFixed(2)}</td>
+                            <td class="py-2.5 px-4 text-center text-slate-500">${q.sd.toFixed(2)}</td>
+                            <td class="py-2.5 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full text-xs font-display font-medium ${qInterp.badge}">${qInterp.label}</span></td>
+                        </tr>`;
+                });
+            });
+
+            const oInterp = getInterpretation(overall.mean);
+            html += `
+                <tr class="bg-gradient-to-r from-st2pink-50 to-st2green-50 font-display font-bold text-slate-900 border-t-2 border-slate-200">
+                    <td colspan="2" class="py-3.5 px-4">สรุปภาพรวมความพึงพอใจทั้งหมด (14 ข้อคำถาม)</td>
+                    <td class="py-3.5 px-4 text-center text-st2pink-700 text-base">${overall.mean.toFixed(2)}</td>
+                    <td class="py-3.5 px-4 text-center text-slate-700">${overall.sd.toFixed(2)}</td>
+                    <td class="py-3.5 px-4 text-center"><span class="px-3 py-1 rounded-full text-xs ${oInterp.badge}">${oInterp.label}</span></td>
+                </tr>`;
+
+            tbody.innerHTML = html;
+        }
+
+        function renderComments(filtered) {
+            const container = document.getElementById('comments-list');
+            const withComments = filtered.filter(ev => (ev.commentGeneral && ev.commentGeneral.trim()) || (ev.improveDetail && ev.improveDetail.trim()));
+            document.getElementById('comments-count-badge').textContent = `${withComments.length} รายการ`;
+
+            if (withComments.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center py-10 text-slate-400 text-sm">
+                        <i class="fa-regular fa-comments text-2xl mb-2"></i>
+                        <span>ยังไม่มีข้อเสนอแนะเพิ่มเติมในเงื่อนไขที่เลือก</span>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = withComments.slice(0, 30).map(ev => {
+                const avg = getRecordMean(ev).toFixed(2);
+                const roleLabel = ev.role === 'นักเรียน' && ev.grade && ev.grade !== '-' ? `${ev.role} (${ev.grade})` : ev.role;
+                const dateTimeText = `${ev.thaiDate || formatThaiDateBE(ev.createdAt)} ${ev.thaiTime || formatThaiTime(ev.createdAt)}`;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-st2pink-100 text-st2pink-700 font-display font-semibold">${escapeHtml(ev.stall)}</span>
+                                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600">${escapeHtml(roleLabel)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-slate-400">
+                                <span class="text-st2green-700 font-display font-bold"><i class="fa-solid fa-star text-amber-400 mr-0.5"></i>${avg}</span>
+                                <span><i class="fa-regular fa-clock mr-0.5"></i>${escapeHtml(dateTimeText)}</span>
+                            </div>
+                        </div>
+                        ${ev.commentGeneral ? `<p class="text-xs sm:text-sm text-slate-700"><span class="font-semibold text-st2green-700">ข้อเสนอแนะ:</span> ${escapeHtml(ev.commentGeneral)}</p>` : ''}
+                        ${ev.improveDetail ? `<p class="text-xs sm:text-sm text-slate-700"><span class="font-semibold text-amber-700">ปรับปรุง (${escapeHtml(ev.improveStall)}):</span> ${escapeHtml(ev.improveDetail)}</p>` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        // NEW: Evaluation History Log Table (Sorted by Latest Timestamp + Search)
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-table-body');
+            const countText = document.getElementById('history-count-text');
+            const query = (document.getElementById('history-search-input')?.value || '').trim().toLowerCase();
+
+            const list = filteredEvaluations.filter(ev => {
+                if (!query) return true;
+                const hay = [
+                    ev.refId,
+                    ev.thaiDate,
+                    ev.thaiTime,
+                    ev.role,
+                    ev.grade,
+                    ev.stall,
+                    ev.favoriteStall,
+                    ev.improveStall,
+                    (ev.improveTopics || []).join(' '),
+                    ev.improveDetail,
+                    ev.commentGeneral
+                ].join(' ').toLowerCase();
+                return hay.includes(query);
+            });
+
+            countText.textContent = `พบข้อมูล ${list.length} รายการ (เรียงจากเวลาล่าสุด)`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">ไม่พบประวัติการบันทึกแบบประเมินที่ตรงกับเงื่อนไข</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(ev => {
+                const avg = getRecordMean(ev);
+                const interp = getInterpretation(avg);
+                const roleDisplay = ev.role === 'นักเรียน' && ev.grade && ev.grade !== '-' ? `${ev.role} (${ev.grade})` : ev.role;
+                const dDate = ev.thaiDate || formatThaiDateBE(ev.createdAt);
+                const dTime = ev.thaiTime || formatThaiTime(ev.createdAt);
+                const commentSummary = ev.commentGeneral || ev.improveDetail || '-';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition align-top">
+                        <td class="py-3 px-3.5 whitespace-nowrap">
+                            <div class="font-display font-semibold text-slate-800">${escapeHtml(dDate)}</div>
+                            <div class="text-[11px] text-slate-500">${escapeHtml(dTime)}</div>
+                            <div class="text-[10px] font-mono text-st2pink-600 mt-0.5">${escapeHtml(ev.refId || '-')}</div>
+                        </td>
+                        <td class="py-3 px-3.5 whitespace-nowrap">
+                            <span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-medium text-xs">${escapeHtml(roleDisplay)}</span>
+                        </td>
+                        <td class="py-3 px-3.5 font-medium text-slate-800 min-w-[140px]">
+                            ${escapeHtml(ev.stall)}
+                        </td>
+                        <td class="py-3 px-3.5 text-center whitespace-nowrap">
+                            <div class="font-display font-bold text-slate-800">${avg.toFixed(2)}</div>
+                            <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-display font-semibold ${interp.badge}">${interp.label}</span>
+                        </td>
+                        <td class="py-3 px-3.5 min-w-[160px] space-y-1 text-xs">
+                            ${ev.favoriteStall ? `<div class="text-st2pink-700"><i class="fa-solid fa-heart mr-1 text-[10px]"></i>${escapeHtml(ev.favoriteStall)}</div>` : ''}
+                            ${ev.improveStall ? `<div class="text-amber-700"><i class="fa-solid fa-wrench mr-1 text-[10px]"></i>${escapeHtml(ev.improveStall)}</div>` : ''}
+                            ${!ev.favoriteStall && !ev.improveStall ? '<span class="text-slate-400">-</span>' : ''}
+                        </td>
+                        <td class="py-3 px-3.5 text-xs text-slate-600 max-w-[220px]">
+                            <p class="line-clamp-2">${escapeHtml(commentSummary)}</p>
+                        </td>
+                        <td class="py-3 px-3.5 text-center whitespace-nowrap no-print">
+                            <button onclick="openRecordDetail('${ev.id}')"
+                                class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-display font-medium transition">
+                                <i class="fa-regular fa-eye mr-1"></i>ดู
+                            </button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function openRecordDetail(recordId) {
+            const ev = evaluations.find(item => item.id === recordId);
+            if (!ev) return;
+
+            const avg = getRecordMean(ev);
+            const interp = getInterpretation(avg);
+            const roleDisplay = ev.role === 'นักเรียน' && ev.grade && ev.grade !== '-' ? `${ev.role} (${ev.grade})` : ev.role;
+
+            document.getElementById('detail-modal-ref').textContent =
+                `Ref ID: ${ev.refId || '-'} | บันทึกเมื่อ ${ev.thaiDate || formatThaiDateBE(ev.createdAt)} เวลา ${ev.thaiTime || formatThaiTime(ev.createdAt)}`;
+
+            const scoresHtml = ALL_QUESTIONS.map(q => {
+                const s = Number(ev.scores?.[q.id]) || 0;
+                return `
+                    <div class="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 text-xs">
+                        <span class="text-slate-600">${q.num}. ${q.text}</span>
+                        <span class="font-display font-bold text-st2green-700 shrink-0">${s} / 5</span>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">สถานะผู้ตอบ</span>
+                        <strong class="text-slate-800">${escapeHtml(roleDisplay)}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">คะแนนเฉลี่ยรายบุคคล</span>
+                        <strong class="text-st2pink-600">${avg.toFixed(2)} (${interp.label})</strong>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-slate-400 block">ร้านอาหารที่ประเมิน</span>
+                        <strong class="text-slate-800">${escapeHtml(ev.stall)}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">ร้านที่ชอบที่สุด</span>
+                        <strong class="text-st2pink-700">${escapeHtml(ev.favoriteStall || '-')}</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">ร้านที่ควรปรับปรุง</span>
+                        <strong class="text-amber-700">${escapeHtml(ev.improveStall || '-')}</strong>
+                    </div>
+                </div>
+
+                ${(ev.improveTopics?.length || ev.improveDetail) ? `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs space-y-1.5">
+                        <div class="font-display font-bold text-amber-800">ประเด็นและรายละเอียดการปรับปรุง</div>
+                        ${ev.improveTopics?.length ? `<div class="flex flex-wrap gap-1">${ev.improveTopics.map(t => `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-medium">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${ev.improveDetail ? `<p class="text-slate-700">${escapeHtml(ev.improveDetail)}</p>` : ''}
+                    </div>
+                ` : ''}
+
+                ${ev.commentGeneral ? `
+                    <div class="p-3.5 rounded-2xl bg-st2green-50/60 border border-st2green-200 text-xs space-y-1">
+                        <div class="font-display font-bold text-st2green-800">ข้อเสนอแนะทั่วไปเพิ่มเติม</div>
+                        <p class="text-slate-700">${escapeHtml(ev.commentGeneral)}</p>
+                    </div>
+                ` : ''}
+
+                <div>
+                    <h4 class="font-display font-bold text-xs text-slate-700 mb-2">ผลคะแนนรายข้อ (14 ข้อ)</h4>
+                    <div class="rounded-2xl border border-slate-200 px-3.5 py-1 bg-white">
+                        ${scoresHtml}
+                    </div>
+                </div>
+            `;
+
+            openModal('detail-modal');
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. CHART.JS RENDERERS
+        // ---------------------------------------------------------------------
+        function renderRadarChart(dimStats) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if (radarChart) radarChart.destroy();
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: dimStats.map(d => d.shortName),
+                    datasets: [{
+                        label: 'คะแนนเฉลี่ย (เต็ม 5.00)',
+                        data: dimStats.map(d => Number(d.mean.toFixed(2))),
+                        backgroundColor: 'rgba(219, 39, 119, 0.18)',
+                        borderColor: '#db2777',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#059669',
+                        pointBorderColor: '#ffffff',
+                        pointRadius: 4.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0, max: 5,
+                            ticks: { stepSize: 1, font: { family: 'Prompt', size: 10 }, backdropColor: 'transparent' },
+                            pointLabels: { font: { family: 'Prompt', size: 11, weight: '500' }, color: '#334155' },
+                            grid: { color: '#e2e8f0' },
+                            angleLines: { color: '#e2e8f0' }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderBarChart(stallRankings) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            if (barChart) barChart.destroy();
+            const labels = stallRankings.length ? stallRankings.map(s => s.name) : ['ยังไม่มีข้อมูล'];
+            const data = stallRankings.length ? stallRankings.map(s => Number(s.mean.toFixed(2))) : [0];
+            const colors = stallRankings.map((_, i) => i === 0 ? '#059669' : (i % 2 === 1 ? '#ec4899' : '#10b981'));
+
+            barChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'คะแนนเฉลี่ย',
+                        data,
+                        backgroundColor: colors.length ? colors : ['#cbd5e1'],
+                        borderRadius: 8,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { min: 0, max: 5, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { family: 'Prompt', size: 11 } } },
+                        y: { grid: { display: false }, ticks: { font: { family: 'Sarabun', size: 12 }, color: '#334155' } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (c) => {
+                                    const item = stallRankings[c.dataIndex];
+                                    return item ? `เฉลี่ย ${item.mean.toFixed(2)} คะแนน (${item.count} คน)` : '0.00';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function setDoughnutMode(mode) {
+            doughnutMode = mode;
+            const btnRole = document.getElementById('btn-doughnut-role');
+            const btnGrade = document.getElementById('btn-doughnut-grade');
+            if (mode === 'role') {
+                btnRole.className = 'px-2.5 py-1 rounded-lg bg-white text-st2pink-600 font-display font-medium shadow-sm';
+                btnGrade.className = 'px-2.5 py-1 rounded-lg text-slate-600 font-display font-medium';
+            } else {
+                btnGrade.className = 'px-2.5 py-1 rounded-lg bg-white text-st2green-600 font-display font-medium shadow-sm';
+                btnRole.className = 'px-2.5 py-1 rounded-lg text-slate-600 font-display font-medium';
+            }
+            updateDashboard();
+        }
+
+        function renderDoughnutChart(filtered) {
+            const ctx = document.getElementById('doughnutChart').getContext('2d');
+            if (doughnutChart) doughnutChart.destroy();
+            const counts = {};
+            if (doughnutMode === 'role') {
+                filtered.forEach(ev => { counts[ev.role] = (counts[ev.role] || 0) + 1; });
+            } else {
+                filtered.filter(ev => ev.role === 'นักเรียน').forEach(ev => {
+                    const g = ev.grade || 'ไม่ระบุ';
+                    counts[g] = (counts[g] || 0) + 1;
+                });
+            }
+            const entries = Object.entries(counts);
+            const labels = entries.length ? entries.map(e => e[0]) : ['ยังไม่มีข้อมูล'];
+            const data = entries.length ? entries.map(e => e[1]) : [1];
+            const palette = entries.length ? ['#db2777', '#059669', '#6366f1', '#f59e0b', '#10b981', '#ec4899'] : ['#e2e8f0'];
+
+            doughnutChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{ data, backgroundColor: palette, borderWidth: 2, borderColor: '#ffffff' }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 }, usePointStyle: true, padding: 14 } },
+                        tooltip: {
+                            enabled: entries.length > 0,
+                            callbacks: {
+                                label: (c) => {
+                                    const total = data.reduce((a, b) => a + b, 0);
+                                    return ` ${c.label}: ${c.parsed} คน (${((c.parsed / total) * 100).toFixed(1)}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. ADMIN: MANAGE STALLS, CSV EXPORT, PRINT PDF, SAMPLE DATA, RESET
+        // ---------------------------------------------------------------------
+        function renderAdminStalls() {
+            const container = document.getElementById('admin-stalls-list');
+            container.innerHTML = stalls.map((s, idx) => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-st2pink-200 transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-display font-bold text-slate-500 flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="text-sm font-medium text-slate-700 truncate">${escapeHtml(s.name)}</span>
+                    </div>
+                    <button onclick="confirmDeleteStall('${s.id}', '${escapeHtml(s.name).replace(/'/g, "\\'")}')"
+                        class="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition flex items-center justify-center shrink-0" title="ลบร้านอาหาร">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('add-stall-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const input = document.getElementById('new-stall-input');
+            const name = input.value.trim();
+            if (!name) return;
+            if (stalls.some(s => s.name === name)) {
+                showToast('มีชื่อร้านอาหารนี้อยู่ในระบบแล้ว', 'error');
+                return;
+            }
+            stalls.push({ id: 'stall_' + Date.now(), name });
+            saveStalls();
+            saveShopsToCloud();
+            renderStallSelectors();
+            renderAdminStalls();
+            input.value = '';
+            showToast(`เพิ่ม "${name}" เรียบร้อยแล้ว`, 'success');
+        });
+
+        function confirmDeleteStall(id, name) {
+            if (!isAdminMode) return;
+            if (stalls.length <= 1) {
+                showToast('ต้องมีรายชื่อร้านอาหารอย่างน้อย 1 ร้านในระบบ', 'error');
+                return;
+            }
+            openConfirmModal(
+                'ยืนยันการลบร้านอาหาร',
+                `ท่านต้องการลบ "${name}" ออกจากตัวเลือกแบบประเมินใช่หรือไม่? (ข้อมูลการประเมินเดิมจะยังคงอยู่)`,
+                () => {
+                    stalls = stalls.filter(s => s.id !== id);
+                    saveStalls();
+                    saveShopsToCloud();
+                    renderStallSelectors();
+                    renderAdminStalls();
+                    showToast(`ลบ "${name}" เรียบร้อยแล้ว`, 'success');
+                }
+            );
+        }
+
+        function exportCSV() {
+            if (!isAdminMode) return;
+            if (evaluations.length === 0) {
+                showToast('ยังไม่มีข้อมูลแบบประเมินสำหรับส่งออก', 'error');
+                return;
+            }
+
+            const headers = [
+                'รหัสอ้างอิง',
+                'วันที่ส่ง (พ.ศ.)',
+                'เวลาที่ส่ง (น.)',
+                'Timestamp (ISO)',
+                'สถานะผู้ตอบ',
+                'ระดับชั้น',
+                'ร้านอาหารที่ประเมิน',
+                ...ALL_QUESTIONS.map(q => `ข้อ ${q.num}: ${q.text}`),
+                'คะแนนเฉลี่ยรายบุคคล',
+                'ร้านอาหารที่ชอบที่สุด',
+                'ร้านอาหารที่ควรปรับปรุง',
+                'ประเด็นปรับปรุง',
+                'รายละเอียดการปรับปรุง',
+                'ข้อเสนอแนะเพิ่มเติม'
+            ];
+
+            const rows = evaluations.map(ev => {
+                const qVals = ALL_QUESTIONS.map(q => Number(ev.scores?.[q.id]) || 0);
+                const mean = (qVals.reduce((a, b) => a + b, 0) / qVals.length).toFixed(2);
+                const iso = ev.isoTimestamp || new Date(ev.createdAt).toISOString();
+                const dDate = ev.thaiDate || formatThaiDateBE(ev.createdAt);
+                const dTime = ev.thaiTime || formatThaiTime(ev.createdAt);
+
+                return [
+                    ev.refId || '-',
+                    dDate,
+                    dTime,
+                    iso,
+                    ev.role || '',
+                    ev.grade || '-',
+                    ev.stall || '',
+                    ...qVals,
+                    mean,
+                    ev.favoriteStall || '',
+                    ev.improveStall || '',
+                    (ev.improveTopics || []).join('; '),
+                    ev.improveDetail || '',
+                    ev.commentGeneral || ''
+                ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(h => `"${h}"`).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            link.href = url;
+            link.download = `st2_cafeteria_evaluation_${today}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ CSV ภาษาไทยเรียบร้อยแล้ว', 'success');
+        }
+
+        function printReport() {
+            if (!isAdminMode) return;
+            const now = new Date();
+            document.getElementById('print-date-text').textContent =
+                `วัน-เวลาที่ออกรายงาน: ${formatThaiDateBE(now)} เวลา ${formatThaiTime(now)}`;
+            switchTab('dashboard');
+            setTimeout(() => window.print(), 350);
+        }
+
+        // Generate 18 realistic sample records distributed across Today, 7D, and 30D
+        function generateSampleRecords() {
+            const sNames = (stalls.length ? stalls : DEFAULT_STALLS).map(s => s.name);
+            const pick = (i) => sNames[i % sNames.length];
+            const now = Date.now();
+            const MIN = 60 * 1000;
+            const HOUR = 60 * MIN;
+            const DAY = 24 * HOUR;
+
+            // Realistic time offsets: some today, some within 7 days, some within 30 days
+            const offsets = [
+                12 * MIN,
+                48 * MIN,
+                2 * HOUR + 15 * MIN,
+                3 * HOUR + 40 * MIN,
+                1 * DAY + 1 * HOUR,
+                1 * DAY + 4 * HOUR,
+                2 * DAY + 2 * HOUR,
+                3 * DAY + 3 * HOUR,
+                4 * DAY + 1 * HOUR,
+                5 * DAY + 5 * HOUR,
+                6 * DAY + 2 * HOUR,
+                8 * DAY + 3 * HOUR,
+                10 * DAY + 1 * HOUR,
+                13 * DAY + 4 * HOUR,
+                16 * DAY + 2 * HOUR,
+                19 * DAY + 5 * HOUR,
+                22 * DAY + 1 * HOUR,
+                26 * DAY + 3 * HOUR
+            ];
+
+            const templates = [
+                { role: 'นักเรียน', grade: 'ม.5', stall: pick(0), bias: 4.6, fav: pick(0), imp: pick(2), topics: ['ความรวดเร็ว'], impDet: 'ช่วงพักเที่ยงรอนานเล็กน้อย อยากให้แยกช่องจ่ายเงิน', gen: 'กับข้าวหลากหลาย อร่อยทุกอย่าง ป้าให้ข้าวเยอะมากครับ' },
+                { role: 'นักเรียน', grade: 'ม.2', stall: pick(1), bias: 4.3, fav: pick(4), imp: '', topics: [], impDet: '', gen: 'น้ำซุปก๋วยเตี๋ยวหอมหวาน ลูกชิ้นอร่อย สะอาดดีค่ะ' },
+                { role: 'นักเรียน', grade: 'ม.6', stall: pick(2), bias: 3.8, fav: pick(0), imp: pick(2), topics: ['ความรวดเร็ว', 'รสชาติ'], impDet: 'บางวันผัดค่อนข้างมันและรอนานช่วง 12.10 น.', gen: 'อยากให้มีระบบรับออเดอร์ล่วงหน้า' },
+                { role: 'ครู/บุคลากร', grade: '-', stall: pick(3), bias: 4.7, fav: pick(3), imp: '', topics: [], impDet: '', gen: 'ข้าวมันไก่นุ่ม น้ำจิ้มรสเด็ด แม่ค้าสวมหมวกคลุมผมเรียบร้อย' },
+                { role: 'นักเรียน', grade: 'ม.3', stall: pick(4), bias: 4.8, fav: pick(4), imp: pick(5), topics: ['ความหลากหลาย'], impDet: 'อยากให้เพิ่มขนมปังเนยสดและแซนด์วิช', gen: 'น้ำผลไม้ปั่นสดชื่นมาก ราคาเป็นมิตรกับนักเรียนสุดๆ' },
+                { role: 'นักเรียน', grade: 'ม.1', stall: pick(5), bias: 4.4, fav: pick(5), imp: '', topics: [], impDet: '', gen: 'ขนมปังอบใหม่หอมมาก ขนมหวานไม่หวานเกินไป' },
+                { role: 'ครู/บุคลากร', grade: '-', stall: pick(6), bias: 4.6, fav: pick(6), imp: '', topics: [], impDet: '', gen: 'ผลไม้สดสะอาด แช่เย็นน่าทานมากค่ะ' },
+                { role: 'นักเรียน', grade: 'ม.4', stall: pick(0), bias: 4.2, fav: pick(0), imp: pick(1), topics: ['ความสะอาด'], impDet: 'อยากให้เช็ดเคาน์เตอร์วางเครื่องปรุงบ่อยขึ้น', gen: 'ช่วงเที่ยงอากาศค่อนข้างร้อน อยากให้เพิ่มพัดลมโรงอาหาร' },
+                { role: 'ผู้ปกครอง/บุคคลทั่วไป', grade: '-', stall: pick(3), bias: 4.5, fav: pick(3), imp: '', topics: [], impDet: '', gen: 'บรรยากาศเป็นระเบียบ มีจุดแยกเศษอาหารชัดเจน' },
+                { role: 'นักเรียน', grade: 'ม.6', stall: pick(0), bias: 4.5, fav: pick(0), imp: '', topics: [], impDet: '', gen: 'แกงส้มใต้รสชาติเข้มข้นถูกปากมาก คุ้มราคา' },
+                { role: 'นักเรียน', grade: 'ม.3', stall: pick(1), bias: 3.9, fav: pick(4), imp: pick(1), topics: ['ราคา/ปริมาณ', 'ความสะอาด'], impDet: 'อยากให้ลวกช้อนส้อมน้ำร้อนเพิ่มช่วงพักเที่ยง', gen: 'ให้เส้นและผักเยอะดีครับ' },
+                { role: 'นักเรียน', grade: 'ม.5', stall: pick(4), bias: 4.7, fav: pick(4), imp: '', topics: [], impDet: '', gen: 'พี่คนขายยิ้มแย้มใจดี ทำเร็วมาก เพิ่มชาเขียวมัทฉะหน่อยนะคะ' },
+                { role: 'นักเรียน', grade: 'ม.2', stall: pick(2), bias: 3.6, fav: pick(1), imp: pick(2), topics: ['มารยาท', 'ความรวดเร็ว'], impDet: 'ช่วงคนเยอะแม่ค้าพูดเสียงดังไปนิดครับ', gen: 'เมนูตามสั่งทำได้หลายอย่างดี' },
+                { role: 'ครู/บุคลากร', grade: '-', stall: pick(0), bias: 4.6, fav: pick(0), imp: '', topics: [], impDet: '', gen: 'วัตถุดิบสดสะอาด ราคายุติธรรม ติดป้ายราคาชัดเจน' },
+                { role: 'นักเรียน', grade: 'ม.4', stall: pick(3), bias: 4.2, fav: pick(3), imp: pick(3), topics: ['ความสะอาด'], impDet: 'พื้นหน้าร้านบางทีมีน้ำหยด', gen: 'ข้าวหมูแดงน้ำราดอร่อย น้ำซุปตักฟรีร้อนๆ' },
+                { role: 'ผู้ปกครอง/บุคคลทั่วไป', grade: '-', stall: pick(5), bias: 4.5, fav: pick(5), imp: '', topics: [], impDet: '', gen: 'ขนมไทยสะอาด ใส่บรรจุภัณฑ์เรียบร้อยดีมาก' },
+                { role: 'นักเรียน', grade: 'ม.1', stall: pick(6), bias: 4.3, fav: pick(6), imp: pick(6), topics: ['ราคา/ปริมาณ'], impDet: 'อยากให้มีแบบถุงเล็ก 10 บาทด้วยครับ', gen: 'แตงโมและสับปะรดหวานฉ่ำมากครับ' },
+                { role: 'นักเรียน', grade: 'ม.5', stall: pick(1), bias: 4.1, fav: pick(4), imp: pick(2), topics: ['ความรวดเร็ว'], impDet: 'จัดคิวรับอาหารให้ชัดเจนขึ้นจะดีมากครับ', gen: 'ช่วงพัก ม.ปลาย ที่นั่งไม่ค่อยพอ อยากให้จัดโต๊ะเสริมเพิ่ม' }
+            ];
+
+            return templates.map((t, idx) => {
+                const ts = buildTimestampMeta(now - offsets[idx]);
+                const scores = {};
+                ALL_QUESTIONS.forEach(q => {
+                    const penalty = (q.id === 'q7' || q.id === 'q14') ? -0.45 : 0;
+                    const jitter = (Math.random() - 0.45) * 1.1;
+                    scores[q.id] = Math.max(1, Math.min(5, Math.round(t.bias + penalty + jitter)));
+                });
+                return {
+                    id: `sample_${ts.createdAt}_${idx}`,
+                    refId: generateRefId(ts.createdAt),
+                    role: t.role,
+                    grade: t.grade,
+                    stall: t.stall,
+                    scores,
+                    favoriteStall: t.fav,
+                    improveStall: t.imp,
+                    improveTopics: t.topics,
+                    improveDetail: t.impDet,
+                    commentGeneral: t.gen,
+                    createdAt: ts.createdAt,
+                    isoTimestamp: ts.isoTimestamp,
+                    thaiDate: ts.thaiDate,
+                    thaiTime: ts.thaiTime
+                };
+            });
+        }
+
+        function loadSampleData() {
+            if (!isAdminMode) return;
+            const samples = generateSampleRecords();
+            evaluations = [...samples, ...evaluations].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveEvaluations();
+            updateDashboard();
+            showToast('เพิ่มข้อมูลตัวอย่าง 18 รายการเรียบร้อยแล้ว!', 'success');
+            switchTab('dashboard');
+        }
+
+        function confirmResetData() {
+            if (!isAdminMode) return;
+            if (evaluations.length === 0) {
+                showToast('ไม่มีข้อมูลแบบประเมินให้ล้าง', 'info');
+                return;
+            }
+            openConfirmModal(
+                'ยืนยันการล้างข้อมูลแบบประเมินทั้งหมด',
+                `ท่านกำลังจะลบข้อมูลแบบประเมินทั้งหมด ${evaluations.length} รายการออกจากระบบ การดำเนินการนี้ไม่สามารถย้อนกลับได้`,
+                () => {
+                    evaluations = [];
+                    saveEvaluations();
+                    updateDashboard();
+                    showToast('ล้างข้อมูลแบบประเมินทั้งหมดเรียบร้อยแล้ว', 'success');
+                }
+            );
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. NAVIGATION, MODALS & UTILITIES
+        // ---------------------------------------------------------------------
+        function switchTab(tabName) {
+            if ((tabName === 'dashboard' || tabName === 'admin') && !isAdminMode) {
+                openAdminLoginModal();
+                return;
+            }
+
+            currentTab = tabName;
+            ['evaluate', 'dashboard', 'admin'].forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    if (btn) btn.className = 'nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium transition-all whitespace-nowrap bg-white text-st2pink-600 shadow-sm';
+                } else {
+                    panel.classList.add('hidden');
+                    if (btn) btn.className = 'nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            if (tabName === 'dashboard') {
+                updateDashboard();
+                if (getScriptUrl()) syncFromCloud(false);
+            }
+            if (tabName === 'admin') {
+                renderAdminStalls();
+                updateCloudStatusBadges();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-time').value = 'ALL';
+            document.getElementById('filter-stall').value = 'ALL';
+            document.getElementById('filter-role').value = 'ALL';
+            const searchEl = document.getElementById('history-search-input');
+            if (searchEl) searchEl.value = '';
+            updateDashboard();
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function closeReceiptAndGoDashboard() {
+            closeModal('receipt-modal');
+            if (isAdminMode) switchTab('dashboard');
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            openModal('confirm-modal');
+        }
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            closeModal('confirm-modal');
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+                confirmCallback = null;
+            }
+        });
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                success: 'bg-st2green-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-sm font-display ${styles[type] || styles.info} transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ---------------------------------------------------------------------
+        // 11. BOOTSTRAP APPLICATION
+        // ---------------------------------------------------------------------
+        async function initApp() {
+            await getStoredPasswordHash();
+            loadFromStorage();
+
+            renderQuestions();
+            renderImproveTopics();
+            renderStallSelectors();
+            renderAdminStalls();
+            updateFormProgress();
+            startLiveClock();
+            updateCloudStatusBadges();
+
+            isAdminMode = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === '1';
+            applyAdminUIState();
+
+            // Fetch latest stalls (and records if admin) from Google Sheets automatically
+            if (getScriptUrl()) {
+                fetchShopsFromCloud();
+                if (isAdminMode) syncFromCloud(false);
+            }
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
